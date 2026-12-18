@@ -236,9 +236,9 @@ partial class Felo {
  try{
  var actual=await register(token,secret.Password.Trim());
  if(!adapterUp(next.Id))throw new Exception(L("شبکه در دسترس نیست","Network unavailable"));
- var b=new Backup{id=next.Id,ips=read(next.Id)};
+ var b=new Backup{id=next.Id};
  restore();
- using(var k=Registry.LocalMachine.CreateSubKey(key))k.SetValue("Backup",js.Serialize(b));
+
  old=b;card=next;
  set(next.Id,new[]{server,"1.1.1.1"});
  selected=baseline=next.Id;ip=actual;waiting=failed=dnsFault=false;message="";elapsed.Start();

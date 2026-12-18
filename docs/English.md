@@ -1,20 +1,22 @@
-# FeloDns for Windows
+# FeloDns 2.1.0 for Windows
 
-[Download FeloDns.exe](https://github.com/mahdinosrati/FeloDns-app/releases/latest/download/FeloDns.exe) · [Release notes and checksums](https://github.com/mahdinosrati/FeloDns-app/releases/latest) · [راهنمای فارسی](../README.md)
+[Download FeloDns-Setup.msi](https://github.com/mahdinosrati/FeloDns-app/releases/latest/download/FeloDns-Setup.msi) · [Release notes and checksums](https://github.com/mahdinosrati/FeloDns-app/releases/latest) · [راهنمای فارسی](../README.md)
 
 FeloDns registers your public IP with your Felo subscription and configures IPv4 DNS on a Windows network adapter. You can connect from the animated wave or the system tray.
 
 ![Connected dashboard with sample account and usage](images/Light.png)
 
-## First connection
+## Installation and first connection
 
-1. Download **FeloDns.exe** on 64-bit Windows with .NET Framework 4.8. The executable is portable and unsigned. Compare its SHA-256 with the release checksum before running it.
-2. Launch the app. It needs administrator privileges to change and restore DNS. Select **EN** in the top bar.
+**Upgrading from 2.0.0?** Disconnect and exit the portable app, including its tray icon. Its updater only looks for an EXE. Download and install the [2.1.0 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v2.1.0/FeloDns-Setup.msi) manually once, then use the new Start menu shortcut.
+
+1. Download **FeloDns-Setup.msi** for 64-bit Windows with .NET Framework 4.8 or later. The installer is unsigned and SmartScreen may show a warning. Compare the SHA-256 below with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v2.1.0/SHA256SUMS.txt) before installation.
+2. Run the MSI and approve the administrator prompt. It installs the desktop client and the **FeloDnsResolver** Windows service. Open **FeloDns** from Start and select **EN**. Launching the installed client, connecting and disconnecting use standard user privileges.
 3. Click the wave or open Settings. Enter your subscription link or token and your **registration secret**. Keep the panel administrator password out of the app.
 4. Choose your active network adapter and click **Connect and register IP**. The app saves the previous DNS settings, configures the adapter and checks the primary resolver. If the initial check fails it attempts to restore the previous settings.
 
 ```powershell
-Get-FileHash .\FeloDns.exe -Algorithm SHA256
+Get-FileHash .\FeloDns-Setup.msi -Algorithm SHA256
 ```
 
 ## Day-to-day controls
@@ -39,20 +41,22 @@ Screenshots show sample data. The client refreshes IP registration every three m
 
 - The selected IPv4 adapter uses **37.221.93.182** and **1.1.1.1**. The secondary resolver may also receive queries. VPNs and browsers with independent DNS settings can use a different resolver.
 - The subscription service receives the registration secret and public IP. Windows DPAPI protects saved credentials for the current Windows user. Forgetting the login leaves local usage statistics and server-side IP registration intact.
-- If Windows or the app stops unexpectedly, reopen FeloDns and choose **Restore DNS**. Reconnect the original adapter if necessary.
+- The service attempts to restore the previous settings if the app exits unexpectedly or the service restarts. Reconnect the original adapter if needed.
 
 ## Updates
 
-The default public repository is `mahdinosrati/FeloDns-app`. Older clients can enter it under History and select **Save & check**. Use only a trusted repository. Clear the field and save to disable downloads.
+The default public repository is `mahdinosrati/FeloDns-app`. To check manually, open History and select **Save & check**. Use only a trusted repository. Clear the field and save to disable downloads.
 
 The app checks GitHub Releases on startup and every 12 hours. It verifies the asset size and SHA-256 digest and saves the file under `%LOCALAPPDATA%\FeloDns\Updates`. Close the running version before launching the new file manually.
 
+To uninstall, disconnect and exit, then remove FeloDns from Windows Settings → Apps. Upgrading or removing the service requires administrator approval.
+
 ## Build from source
 
-On 64-bit Windows with .NET Framework 4.8, run the following in PowerShell from the repository root.
+On 64-bit Windows with .NET Framework 4.8, run the following in PowerShell 7 from the repository root.
 
 ```powershell
-.\build.ps1
+.\package.ps1
 ```
 
-The build calls the .NET Framework C# compiler, embeds the WPF interface and Vazir fonts, and produces `FeloDns.exe`. The [SIL Open Font License](../OFL.txt) applies to the bundled fonts.
+The packaging script compiles the client and service with the .NET Framework compiler, verifies the pinned WiX 3.14.1 package from NuGet and creates `FeloDns-Setup.msi`. Install the MSI to test both components together. The [SIL Open Font License](../OFL.txt) applies to the bundled fonts.

@@ -9,3 +9,6 @@ bin/
 *.user
 *.pfx
 .env
+*.msi
+*.wixpdb
+*.wixobj

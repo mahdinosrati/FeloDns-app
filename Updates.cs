@@ -33,18 +33,18 @@ partial class Felo {
  repo=repository(repo);
  if(manual){settings.SetValue("Repo",repo);input.Text=repo;text("result",L("در حال بررسی…","Checking…"));}
  using(var client=new HttpClient{Timeout=TimeSpan.FromSeconds(60),MaxResponseContentBufferSize=32*1024*1024}){
- client.DefaultRequestHeaders.UserAgent.ParseAdd("FeloDns/2.0");
+ client.DefaultRequestHeaders.UserAgent.ParseAdd("FeloDns/2.1");
  var release=js.Deserialize<Release>(await client.GetStringAsync("https://api.github.com/repos/"+repo+"/releases/latest"));
  Version ver;
  if(!Regex.IsMatch(release.tag_name,@"^v?\d+\.\d+\.\d+(\.\d+)?$")||!Version.TryParse(release.tag_name.TrimStart('v'),out ver))throw new Exception(L("برچسب نسخه نامعتبر است","Invalid version tag"));
  if(ver<=typeof(Felo).Assembly.GetName().Version){text("result",L("نسخه به‌روز است","Up to date"));return;}
- var asset=release.assets.FirstOrDefault(x=>x.name=="FeloDns.exe");
- if(asset==null||asset.size<1||asset.size>32*1024*1024||string.IsNullOrEmpty(asset.digest))throw new Exception(L("فایل قابل بررسی نیست","No verifiable FeloDns.exe asset"));
+ var asset=release.assets.FirstOrDefault(x=>x.name=="FeloDns-Setup.msi");
+ if(asset==null||asset.size<1||asset.size>32*1024*1024||string.IsNullOrEmpty(asset.digest))throw new Exception(L("فایل قابل بررسی نیست","No verifiable FeloDns-Setup.msi asset"));
  string dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FeloDns","Updates",repo.Replace('/','_'),ver.ToString());
  Directory.CreateDirectory(dir);
- string path=Path.Combine(dir,"FeloDns.exe");
+ string path=Path.Combine(dir,"FeloDns-Setup.msi");
  if(!File.Exists(path)){
- var data=await client.GetByteArrayAsync("https://github.com/"+repo+"/releases/download/"+release.tag_name+"/FeloDns.exe");
+ var data=await client.GetByteArrayAsync("https://github.com/"+repo+"/releases/download/"+release.tag_name+"/FeloDns-Setup.msi");
  if(data.LongLength!=asset.size||!verified(data,asset.digest))throw new Exception(L("هش فایل ناسازگار است","Digest mismatch"));
  using(var f=new FileStream(path,FileMode.CreateNew,FileAccess.Write))f.Write(data,0,data.Length);
  popup(L("نسخه جدید دریافت شد ","New version downloaded ")+ver,true);
@@ -55,4 +55,3 @@ partial class Felo {
  finally{updating=false;btn("check").IsEnabled=true;}
  }
 }
-

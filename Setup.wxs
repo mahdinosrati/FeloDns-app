@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="FeloDns" Manufacturer="FeloDns" Version="2.1.0" Language="1033" UpgradeCode="D4E1A5BA-F8D7-49BA-A809-462E5B4793D5">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" Description="FeloDns Desktop and DNS service"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of FeloDns is already installed." Schedule="afterInstallInitialize"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="AppIcon.ico" SourceFile="FeloDns.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://felodns.ir/"/>
+    <Property Id="FRAMEWORKRELEASE">
+      <RegistrySearch Id="Framework" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Win64="yes"/>
+    </Property>
+    <Condition Message="FeloDns requires 64-bit Windows with .NET Framework 4.8 or later.">Installed OR (VersionNT64 AND FRAMEWORKRELEASE &gt;= "#528040")</Condition>
+    <Property Id="LEGACYBACKUP">
+      <RegistrySearch Id="OldBackup" Root="HKLM" Key="SOFTWARE\FeloDNS" Name="Backup" Type="raw" Win64="yes"/>
+    </Property>
+    <Condition Message="Disconnect and exit the old FeloDns app before installing.">Installed OR NOT LEGACYBACKUP</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="ApplicationFolder" Name="FeloDns">
+          <Component Id="Client" Guid="03CEF8B2-89C5-4680-967A-376509E986F9" Win64="yes">
+            <File Id="ClientExe" Source="FeloDns.exe" KeyPath="yes">
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="FeloDns" WorkingDirectory="ApplicationFolder" Advertise="yes" Icon="AppIcon.ico"/>
+            </File>
+            <File Id="FontLicense" Source="OFL.txt"/>
+          </Component>
+          <Component Id="Resolver" Guid="AE88FD7F-77E6-4770-A00D-DBFBD7250D5F" Win64="yes">
+            <File Id="ResolverExe" Source="FeloDnsResolver.exe" KeyPath="yes"/>
+            <ServiceInstall Id="InstallResolver" Name="FeloDnsResolver" DisplayName="FeloDns DNS Resolver" Description="Applies the fixed FeloDns IPv4 settings and restores the previous configuration on disconnect." Type="ownProcess" Start="auto" ErrorControl="normal" Vital="yes">
+              <ServiceDependency Id="Tcpip"/>
+            </ServiceInstall>
+            <ServiceControl Id="ControlResolver" Name="FeloDnsResolver" Start="install" Stop="both" Remove="uninstall" Wait="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Desktop" Title="FeloDns" Level="1" Absent="disallow">
+      <ComponentRef Id="Client"/>
+      <ComponentRef Id="Resolver"/>
+    </Feature>
+  </Product>
+</Wix>

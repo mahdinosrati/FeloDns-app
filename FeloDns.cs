@@ -18,13 +18,13 @@ using System.Diagnostics;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 [assembly:System.Reflection.AssemblyTitle("FeloDns")]
-[assembly:System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.1.0.0")]
 partial class Felo {
  const string host="https://dns.felodns.ir:37011",key=@"SOFTWARE\FeloDNS";
  static HttpClient http=new HttpClient(new HttpClientHandler{UseProxy=false,AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(15)};
  static JavaScriptSerializer js=new JavaScriptSerializer();
  public class Response{public string reason{get;set;}public string detected_ip{get;set;}public string bound_ip{get;set;}}
- public class Backup{public string id{get;set;}public string[] ips{get;set;}}
+ public class Backup{public string id{get;set;}}
  Backup old;
  string token,ip;
  bool busy,connected;
@@ -33,24 +33,40 @@ partial class Felo {
  string s=Convert.ToString(Registry.GetValue(path,"NameServer",""));
  return Regex.Split(s,@"[,;\s]+").Where(v=>v!="" && IPAddress.Parse(v).AddressFamily==AddressFamily.InterNetwork).ToArray();
  }
- static void run(string args){
- using(var p=Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory,"netsh.exe"),"interface ipv4 "+args){UseShellExecute=false,CreateNoWindow=true})){
- p.WaitForExit();if(p.ExitCode!=0)throw new Exception(L("ویندوز تنظیم DNS را نپذیرفت","Windows rejected the DNS change"));
- }}
+ static System.IO.Pipes.NamedPipeClientStream resolver;
+ static readonly object dnsLock=new object();
+ static void request(byte command,Guid id){
+  lock(dnsLock){
+   try{
+    if(resolver==null){
+     resolver=new System.IO.Pipes.NamedPipeClientStream(".","FeloDns.Resolver.v1",
+       System.IO.Pipes.PipeAccessRights.ReadWrite,System.IO.Pipes.PipeOptions.Asynchronous,
+       System.Security.Principal.TokenImpersonationLevel.Identification,System.IO.HandleInheritability.None);
+     resolver.Connect(4000);
+    }
+    byte[] data=command==1?new byte[]{command}.Concat(id.ToByteArray()).ToArray():new byte[]{command};
+    resolver.Write(data,0,data.Length);
+    var result=new byte[1];
+    var ar=resolver.BeginRead(result,0,1,null,null);
+    if(!ar.AsyncWaitHandle.WaitOne(20000)||resolver.EndRead(ar)!=1||result[0]!=1)throw new System.IO.IOException();
+    if(command==2){resolver.Dispose();resolver=null;}
+   }catch{
+    if(resolver!=null)resolver.Dispose();
+    resolver=null;
+    throw new Exception(L("سرویس DNS در دسترس نیست یا تغییر شبکه انجام نشد. نصب برنامه را بررسی کنید.","DNS service unavailable or network change failed. Check the installation."));
+   }
+  }
+ }
  static void set(string id,string[] ips){
- var n=NetworkInterface.GetAllNetworkInterfaces().First(a=>a.Id==id);
- string dev=" name="+n.GetIPProperties().GetIPv4Properties().Index;
- foreach(string s in ips)if(IPAddress.Parse(s).ToString()!=s)throw new Exception(L("آدرس نامعتبر","Invalid address"));
- run("set dnsservers"+dev+(ips.Length==0?" source=dhcp":" source=static address="+ips[0]+" validate=no"));
- for(int i=1;i<ips.Length;i++)run("add dnsservers"+dev+" address="+ips[i]+" index="+(i+1)+" validate=no");
- if(!read(id).SequenceEqual(ips))throw new Exception(L("تنظیم DNS تأیید نشد","Could not verify DNS"));
+  if(!ips.SequenceEqual(new[]{server,"1.1.1.1"}))throw new InvalidOperationException();
+  request(1,Guid.Parse(id));
  }
  void restore(){
- if(old==null)return;
- set(old.id,old.ips);
- using(var k=Registry.LocalMachine.CreateSubKey(key))k.DeleteValue("Backup",false);
- old=null;
+  if(old==null)return;
+  request(2,Guid.Empty);
+  old=null;
  }
+
  static async Task<string> register(string t,string password){
  using(var body=new StringContent(js.Serialize(new{secret=password}),Encoding.UTF8,"application/json"))
  using(var res=await http.PostAsync(host+"/ip/"+t,body)){
@@ -366,8 +382,8 @@ partial class Felo {
  ip=await register(token,secret.Password.Trim());
  account=traffic="";remaining=-1;counted=0;elapsed.Reset();identity();
  try{remember();}catch{message=L("ذخیره رمز انجام نشد","Could not save credentials");}
- var b=new Backup{id=card.Id,ips=read(card.Id)};
- using(var k=Registry.LocalMachine.CreateSubKey(key))k.SetValue("Backup",js.Serialize(b));
+ var b=new Backup{id=card.Id};
+
  old=b;
  try{string id=card.Id;await Task.Run(()=>set(id,new[]{server,"1.1.1.1"}));if(!await Task.Run(()=>resolve()||resolve()))throw new Exception(L("آزمون DNS ناموفق بود","DNS test failed"));}catch{restore();throw;}
  var primary=best();baseline=primary==null?card.Id:primary.Id;health="ok";healthAt=DateTime.UtcNow.AddSeconds(60);options=false;connected=true;success();waiting=false;lost=0;checkAt=DateTime.UtcNow.AddSeconds(45);elapsed.Start();sync.Start();
@@ -384,7 +400,7 @@ partial class Felo {
  if(!adapterUp(snapshot.id)){reconnecting();return;}
  var actual=await register(t,secret.Password.Trim());
  if(snapshot!=old||!connected)return;
- if(!read(snapshot.id).SequenceEqual(new[]{"37.221.93.182","1.1.1.1"}))set(snapshot.id,new[]{"37.221.93.182","1.1.1.1"});
+ if(resolver==null||!resolver.IsConnected||!read(snapshot.id).SequenceEqual(new[]{"37.221.93.182","1.1.1.1"}))set(snapshot.id,new[]{"37.221.93.182","1.1.1.1"});
  if(waiting||failed){success();popup(L("اتصال دوباره برقرار شد","Reconnected"),true);healthAt=DateTime.MinValue;}failed=dnsFault=false;ip=actual;waiting=false;elapsed.Start();lost=0;message="";checkAt=DateTime.UtcNow.AddSeconds(45);refresh();await details();
  }catch(Exception e){
  if(snapshot==old&&connected){if(e is HttpRequestException||e is TaskCanceledException){message="";reconnecting();return;}
@@ -442,8 +458,8 @@ partial class Felo {
  link=get<TextBox>("link");secret=get<PasswordBox>("secret");shown=get<TextBox>("shown");
  link.TextChanged+=delegate{tx("hint").Visibility=link.Text==""?Visibility.Visible:Visibility.Collapsed;};
  english=(string)settings.GetValue("Lang","fa")=="en";
- string data=Registry.GetValue(@"HKEY_LOCAL_MACHINE\"+key,"Backup",null) as string;
- if(data!=null)old=js.Deserialize<Backup>(data);
+
+
  try{
  var bytes=settings.GetValue("Login") as byte[];
  if(bytes!=null){
