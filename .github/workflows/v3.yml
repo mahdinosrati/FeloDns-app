@@ -2,9 +2,13 @@ name: Build v3
 on:
   push:
     branches: [main, v3]
-    paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/studio.*', 'docs/logo.png', 'server/**', '*.md']
+    paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/studio.*', 'docs/logo.png', 'server/**', '**/*.md']
   workflow_dispatch:
     inputs:
+      profile:
+        description: Optional public Studio profile (managed by FeloDns Studio)
+        type: string
+        required: false
       example:
         description: Build the non-production NovaDns example instead of brand.json
         type: boolean
@@ -26,6 +30,8 @@ jobs:
       - if: github.event_name == 'workflow_dispatch' && inputs.example
         shell: bash
         run: cp tools/brand.example.json brand.json
+      - if: github.event_name == 'workflow_dispatch'
+        run: node tools/studio-input.mjs
       - run: node tools/brand.test.mjs
       - run: node tools/configure.mjs
       - uses: actions/setup-java@v4
