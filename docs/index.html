@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>FeloDns Studio</title>
 <link rel="stylesheet" href="studio.css">
 <main>
@@ -32,17 +33,26 @@
 <fieldset hidden>
 <a class="wide" href="https://github.com/mahdinosrati/FeloDns-app/fork" target="_blank" data-en="Fork main on GitHub ↗">فورک شاخهٔ main در گیت‌هاب ↗</a>
 <label class="wide"><span data-en="Your GitHub fork">آدرس مخزن خودت در گیت‌هاب</span><input name="repo" placeholder="owner/repository"></label>
-<button type="button" class="primary" id="copy" data-en="Copy settings">کپی تنظیمات</button>
-<button type="submit" data-en="Download brand.json">دانلود brand.json</button>
-<div class="wide" id="links" hidden>
-<a target="_blank" id="actions" data-en="1. Enable Actions ↗">۱. فعال‌سازی Actions ↗</a> ·
-<a target="_blank" id="edit" data-en="2. Edit brand.json ↗">۲. ویرایش brand.json ↗</a>
-<p data-en="Replace the whole file on main and commit. Open Build v3 → Artifacts. Sign the Android APK before installation.">کل فایل را در main جایگزین و Commit کن. در اجرای Build v3 بخش Artifacts را باز کن. APK اندروید قبل از نصب به امضا نیاز دارد.</p>
+<div class="wide">
+<a id="actions" hidden target="_blank" rel="noopener" data-en="Enable Actions ↗">فعال‌سازی Actions ↗</a>
+<p data-en="Once per tab, use a fine-grained GitHub token limited to this fork with Actions read and write. Sent only to GitHub.">در هر تب یک بار توکن محدود گیت‌هاب را وارد کن. فقط همین فورک را با دسترسی خواندن و نوشتن Actions انتخاب کن. توکن فقط به گیت‌هاب ارسال می‌شود.</p>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&amp;actions=write" data-en="Create a limited token ↗">ساخت توکن محدود ↗</a>
+<label><span dir="ltr">GitHub · Fine-grained token</span><input id="access" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
 </div>
+<button class="wide primary" type="submit" id="build" data-en="Build Windows + Android">ساخت ویندوز و اندروید</button>
+<small class="wide" data-en="Sign in to GitHub to download both ZIPs. Sign the Android APK before installing.">برای دانلود هر دو ZIP وارد گیت‌هاب باش. APK اندروید پیش از نصب به امضا نیاز دارد.</small>
+<button type="button" id="copy" data-en="Copy settings">کپی تنظیمات</button>
+<button type="button" id="save" data-en="Save settings">ذخیره تنظیمات</button>
 </fieldset>
 <output aria-live="polite"></output>
 <div class="row"><button id="back" type="button" data-en="Back">قبلی</button><button class="primary" type="button" id="next" data-en="Continue">ادامه</button></div>
 </form>
+<div id="job" hidden aria-live="polite">
+<a target="_blank" rel="noopener" id="run"></a>
+<p id="progress"></p>
+<div id="downloads"></div>
+<button id="resume" hidden data-en="Refresh status">بررسی دوبارهٔ وضعیت</button>
+</div>
 </article><aside>
 <div class="row"><span data-en="Brand preview">پیش‌نمایش برند</span><button id="device">Android</button></div>
 <div id="screen" dir="ltr"><img id="icon" width="48" alt=""><h2 id="brand"></h2>

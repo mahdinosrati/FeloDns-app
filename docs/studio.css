@@ -37,3 +37,5 @@ circle{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
 #address{color:inherit;opacity:.7}
 @media(max-width:820px){section{grid-template-columns:1fr}article,aside{padding:16px}nav button{font-size:14px}}
 @media(max-width:510px){fieldset{grid-template-columns:1fr;gap:10px}button{padding:8px;font-size:14px}}
+
+#job{padding:16px;background:#0a1525;border-radius:14px;overflow-wrap:anywhere}#downloads a{display:block;padding:9px}button:disabled{opacity:.55;cursor:wait}
