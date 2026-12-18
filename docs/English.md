@@ -70,10 +70,12 @@ Build Windows and Android clients for your own DNS service. Studio previews your
 
 1. Fork only `main` and enable **Actions** in your fork.
 2. Set a unique app ID, HTTPS panel base URL, HyperDNS or REST, two resolver IPv4 addresses and your website. Telegram is optional.
-3. Paste your fork URL into Studio. Copy the settings, follow the edit link, replace all of `brand.json` on `main` and commit.
-4. Open the matching **Actions → Build v3** run. Under **Artifacts**, extract **Windows-x64** for the MSI and **Android-ARM64-unsigned** for the APK. [Sign the APK before installation](../STUDIO.md#android-signing).
+3. Enter your fork URL. For older forks, use **Sync fork → Update branch** first. Create a short-lived [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write). Under **Only select repositories**, select just your fork and grant **Actions → Read and write**. Paste it only in Studio’s dedicated token field.
+4. Click **Build Windows + Android**. Studio sends your profile for this run only. No file edits or commits are required. Keep the tab open for download links or reopen **Actions → Build v3** in your fork later.
 
-For a build-only test, select the NovaDns example in **Build v3 → Run workflow**. It uses placeholder addresses and leaves your repository unchanged.
+Sign in to GitHub to download both ZIPs. Extract the MSI from **Windows-x64** and [sign the APK](../STUDIO.md#android-signing) from **Android-ARM64-unsigned** before installing.
+
+To test without a server, click **Try example** and replace the example repository with your fork. Sample addresses are placeholders.
 
 Only enter public settings. Keep passwords, subscriber tokens, private admin paths and signing keys out of the file. Download the JSON and import it later to edit your settings.
 
