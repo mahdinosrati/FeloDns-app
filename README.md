@@ -1,3 +1,9 @@
+> **[نسخه آزمایشی ۳ برای ویندوز و اندروید · v3 preview](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.0.0)** · [پنل ساخت اختصاصی · Studio](https://mahdinosrati.github.io/FeloDns-app/) · [راهنمای راه‌اندازی سرور · Self-hosting](https://github.com/mahdinosrati/FeloDns-app/blob/v3/STUDIO.md) · [Telegram](https://t.me/felodns)
+>
+> نسخهٔ ۲.۱ همچنان پایدار است. نصب MSI نسخهٔ ۳ برنامهٔ قبلی را ارتقا می‌دهد. قبل از نصب اتصال را قطع کنید و برنامه را ببندید.
+>
+> Version 2.1 remains stable. Disconnect and exit before installing the v3 MSI, which upgrades v2.
+
 <div align="center">
 
 # FeloDns 2.1.0 for Windows
@@ -76,3 +82,4 @@ Get-FileHash .\FeloDns-Setup.msi -Algorithm SHA256
 ```
 
 [راهنمای انگلیسی و جزئیات ساخت](docs/English.md) · [مجوز فونت وزیر](OFL.txt)
+
