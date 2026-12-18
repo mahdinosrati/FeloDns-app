@@ -5,3 +5,26 @@
 *.ttf binary
 *.png binary
 *.ico binary
+
+# The v2 WPF client is retained for legacy builds only.
+/FeloDns.cs -linguist-detectable
+/Features.cs -linguist-detectable
+/Updates.cs -linguist-detectable
+/Main.xaml -linguist-detectable
+/app.manifest -linguist-detectable
+/build.ps1 -linguist-detectable
+
+# Studio is a live application served from the Pages documentation root.
+/docs/index.html -linguist-documentation linguist-detectable
+/docs/validate.mjs -linguist-documentation linguist-detectable
+
+# Keep active native, web, server and packaging sources in the breakdown.
+/src-tauri/**/*.rs linguist-detectable
+/android/**/*.kt linguist-detectable
+/web/**/*.jsx linguist-language=JavaScript linguist-detectable
+/web/**/*.css linguist-detectable
+/web/**/*.html linguist-detectable
+*.mjs linguist-language=JavaScript linguist-detectable
+/DnsService.cs linguist-detectable
+/package.ps1 linguist-detectable
+/tools/**/*.ps1 linguist-detectable
