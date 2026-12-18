@@ -2,37 +2,39 @@
 
 <img src="../web/logo.png" width="80" alt="FeloDns">
 
-# FeloDns 3.1.0
+# FeloDns 3.1.1
 
 **Stable release for Windows and Android**
 
-[Download Windows x64 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-arm64.apk)
+[Download Windows x64 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/FeloDns-3.1.1-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/FeloDns-3.1.1-arm64.apk)
 
-[راهنمای فارسی](../README.md) · [SHA-256 checksums](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.1.0) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
+[راهنمای فارسی](../README.md) · [SHA-256 checksums](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.1.1) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
 
 </div>
 
-FeloDns registers your public IP with your subscription panel and configures DNS. Version 3.1 introduces the Soft Glass interface, smoother waves and chart transitions, improved icon contrast on hover and a globe shortcut for the website. The initial defaults are Persian and dark mode. Select **EN** in the header to switch languages.
+FeloDns registers your public IP with your subscription panel and configures DNS. Version 3.1.1 restores the F icon in the Soft Glass palette and keeps the arrow cursor visible over Windows controls. Android now explains IP registration and DNS forwarding before connecting and no longer requests the boot-completed or wake-lock permissions. The initial defaults are Persian and dark mode. Select **EN** in the header to switch languages.
 
 ## Windows x64
 
-1. Disconnect and quit any previous version, including the tray app. Download the [Windows installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-x64.msi). You need WebView2 and .NET Framework 4.8 or later. The MSI has no Authenticode signature and Windows may show a warning. Compare the output of the following command with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/SHA256SUMS.txt).
+1. Disconnect and quit any previous version, including the tray app. Download the [Windows installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/FeloDns-3.1.1-x64.msi). You need WebView2 and .NET Framework 4.8 or later. The MSI has no Authenticode signature and Windows may show a warning. Compare the output of the following command with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/SHA256SUMS.txt).
 
    ```powershell
-   Get-FileHash .\FeloDns-3.1.0-x64.msi -Algorithm SHA256
+   Get-FileHash .\FeloDns-3.1.1-x64.msi -Algorithm SHA256
    ```
 
 2. Run the MSI and approve installation of the FeloDnsResolver service. Installation and upgrades require administrator privileges. Normal launches, connections and disconnections use your standard account.
 3. Launch FeloDns from Start. The app selects the network adapter automatically. To choose another adapter, disconnect and open Settings.
 4. Use the minus button to hide the window in the system tray. The tray menu offers quick connection, disconnection and exit. Disconnecting or quitting restores your previous IPv4 DNS settings.
 
-The MSI upgrades installed versions 2.1 and 3.0. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
+The MSI upgrades installed versions 2.1, 3.0 and 3.1.0. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
 
 ## Android ARM64
 
-1. Download the [signed APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-arm64.apk) on Android 8 or later with an ARM64 processor. Allow installation from your chosen source if prompted. To upgrade from the official 3.0 APK, install over the existing app.
-2. Approve the VPN permission on first connection. Only DNS traffic uses the local VPN interface. Another VPN, Android Private DNS or a browser-specific secure DNS provider may interfere.
+1. Download the [signed APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.1/FeloDns-3.1.1-arm64.apk) on Android 8 or later with an ARM64 processor. To upgrade from the official 3.0 or 3.1.0 APK, install over the existing app.
+2. Review the privacy notice and, if you agree, approve the Android VPN prompt. The panel receives your login details for IP registration. Domain names are sent over unencrypted DNS to the primary or fallback resolver. Only DNS traffic uses the local VPN interface. Another VPN, Android Private DNS or a browser-specific secure DNS provider may interfere.
 3. If switching between Wi-Fi and cellular interrupts your session, reopen the app and reconnect. Background restrictions may delay periodic IP registration.
+
+**Android installation note** The APK signature was verified. Physical device testing is pending. We have not confirmed whether the Play Protect warning reported for 3.1.0 persists. If a security warning appears, stop installation and share the warning with support.
 
 Android signing certificate SHA-256
 
