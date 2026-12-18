@@ -1,61 +1,56 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FeloDns Studio</title>
-<style>
-@font-face{font-family:V;src:url(Vazir-Regular.ttf)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#142c55,transparent 50%),#060d1b;color:#f0f5ff;font:15px/1.8 V,Arial;min-height:100vh}main{max-width:1070px;margin:auto;padding:28px 5%}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ffffff20;padding-bottom:18px}strong{font:bold 20px Arial}img{border-radius:23%}h1{font-size:clamp(23px,4vw,36px);margin:30px 0 2px}p,label,li{color:#b3c2de}p{margin-top:0}section{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:start}article,aside{border-radius:24px;border:1px solid #ffffff18;background:#101b30d9;padding:24px}form{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{min-width:0;font-size:13px}input,select,a,button{background:#071225;border:1px solid #ffffff20;color:white;border-radius:12px;font:inherit;padding:9px 13px}input,select{width:100%;direction:ltr;margin-top:3px;height:46px;font:14px Arial}input:focus{outline:2px solid #2874ff}a,button{cursor:pointer;text-decoration:none;font-size:13px}a:hover,button:hover{border-color:#5a9cff}.primary{background:#2265f4}.wide,output{grid-column:1/-1}aside{position:sticky;top:15px}output{color:#ffb292}#device{--accent:#2874ff;background:radial-gradient(circle at center,color-mix(in srgb,var(--accent) 23%,transparent),transparent 65%),#050c1b;margin-bottom:15px;padding:20px;border-radius:20px;text-align:center}#device.light{background-color:white;color:#101b30}.orb{margin:24px auto;width:128px;height:128px;display:grid;place-items:center;box-shadow:0 0 36px var(--accent),inset 0 0 22px var(--accent);border:2px solid var(--accent);border-radius:50%;font:48px Arial}ol{padding-inline-start:20px;font-size:14px}code{color:#86c5ff}#links{margin-top:16px}a[hidden]{display:none}@media(max-width:760px){section{display:flex;flex-direction:column}article,aside{width:100%;padding:16px}aside{position:static}form{gap:10px}}
-</style>
-<main><header dir="ltr"><div class="row"><img src="logo.png" width="38"><strong>FeloDns Studio</strong></div><div class="row"><a href="https://github.com/mahdinosrati/FeloDns-app/tree/v3" target="_blank">GitHub ↗</a><button id="lang">English</button></div></header>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FeloDns Studio</title>
+<link rel="stylesheet" href="studio.css">
+<main>
+<header dir="ltr"><img src="logo.png" width="36" alt=""><strong>FeloDns Studio</strong><button id="lang">English</button></header>
 <h1 data-en="Build your DNS app">اپلیکیشن DNS خودت را بساز</h1>
-<p data-en="Customize Windows and Android builds. Only enter public information. Never enter passwords or API keys.">خروجی اختصاصی ویندوز و اندروید بگیر. فقط اطلاعات عمومی وارد کن. رمز یا کلید API وارد نکن.</p>
-<section><article><form id="form">
-<label><span data-en="Brand · Latin letters & numbers">نام برند انگلیسی</span><input name="name" value="NovaDns" required></label>
-<label><span data-en="App identifier">شناسه اختصاصی برنامه</span><input name="id" value="com.nova.dns" required></label>
-<label><span data-en="Accent">رنگ اصلی</span><input type="color" name="accent" value="#2874ff"></label>
-<label><span data-en="Square PNG logo">لوگوی مربعی PNG</span><input type="file" id="logo" accept="image/png"></label>
-<label class="wide"><span data-en="Panel URL · HTTPS, no trailing slash">آدرس پنل HTTPS بدون / انتهایی</span><input type="url" name="panel" required placeholder="https://panel.example.org"></label>
-<label class="wide"><span data-en="Panel protocol">نوع ارتباط با پنل</span><select name="protocol"><option value="session">REST · /v1/session</option><option value="hyperdns">HyperDNS · /ip + /sub</option></select></label>
-<label><span data-en="Primary DNS · IPv4">آدرس DNS اصلی</span><input name="dns" required placeholder="203.0.113.10"></label>
-<label><span data-en="Backup DNS · IPv4">آدرس DNS جایگزین</span><input name="backup" required placeholder="203.0.113.11"></label>
-<label><span data-en="Website">وب‌سایت</span><input name="site" type="url" required placeholder="https://example.org"></label>
-<label><span data-en="Telegram">تلگرام</span><input name="telegram" required placeholder="https://t.me/yourchannel"></label>
-<label class="wide"><span data-en="Your GitHub fork · owner/repository">مخزن فورک‌شده شما در گیت‌هاب</span><input name="repo" required placeholder="username/FeloDns-app"></label>
-<output></output><div class="wide row"><button class="primary" data-en="Download brand.json">دانلود brand.json</button><button type="button" id="copy" data-en="Copy settings">کپی تنظیمات</button></div>
+<p data-en="Settings stay in this browser until you share them. Only use public details. Never enter passwords or keys.">تنظیمات در مرورگر ساخته می‌شوند. فقط اطلاعات عمومی وارد کن و رمز یا کلید خصوصی را اینجا ننویس.</p>
+<section><article>
+<nav><button data-en="1 · Brand">۱ · هویت بصری</button><button data-en="2 · Network">۲ · اتصال</button><button data-en="3 · Build">۳ · ساخت</button></nav>
+<form id="form" novalidate>
+<fieldset>
+<label><span data-en="Product name · Latin letters & digits">نام لاتین برند</span><input name="name" placeholder="NovaDns"></label>
+<label><span data-en="Unique app ID">شناسهٔ یکتای برنامه</span><input name="id" placeholder="com.nova.dns"></label>
+<label><span data-en="Initial theme">تم اولیه</span><select name="theme"><option value="dark" data-en="Dark">تیره</option><option value="light" data-en="Light">روشن</option><option value="auto" data-en="System">سیستم</option></select></label>
+<label><span data-en="Initial language">زبان اولیه</span><select name="language"><option value="fa">فارسی</option><option value="en">English</option></select></label>
+<label><span data-en="Accent color">رنگ اصلی</span><input type="color" name="accent" value="#2874ff"></label>
+<label><span data-en="Square PNG · up to 5 MB">لوگوی مربعی PNG تا ۵ مگابایت</span><input type="file" id="logo" accept="image/png"></label>
+<button type="button" class="wide" id="resetLogo" data-en="Use the first letter as the icon">استفاده از حرف اول نام به‌عنوان آیکون</button>
+</fieldset>
+<fieldset hidden>
+<label><span data-en="Panel type">نوع پنل</span><select name="protocol"><option value="session">REST</option><option value="hyperdns">HyperDNS</option></select></label>
+<label><span data-en="Panel base URL">آدرس پایهٔ پنل</span><input name="panel" placeholder="https://panel.example.org"></label>
+<small class="wide" dir="ltr" id="api"></small>
+<label><span data-en="Primary DNS">DNS اصلی</span><input name="dns" placeholder="192.0.2.10"></label>
+<label><span data-en="Backup DNS">DNS جایگزین</span><input name="backup" placeholder="192.0.2.11"></label>
+<label><span data-en="Website">وب‌سایت</span><input name="site" placeholder="https://example.org"></label>
+<label><span data-en="Telegram · optional">تلگرام · اختیاری</span><input name="telegram" placeholder="@channel"></label>
+<a class="wide" href="https://github.com/mahdinosrati/FeloDns-app/blob/main/STUDIO.md#rest" target="_blank" data-en="API and sample server ↗">قرارداد API و سرور نمونه ↗</a>
+</fieldset>
+<fieldset hidden>
+<a class="wide" href="https://github.com/mahdinosrati/FeloDns-app/fork" target="_blank" data-en="Fork main on GitHub ↗">فورک شاخهٔ main در گیت‌هاب ↗</a>
+<label class="wide"><span data-en="Your GitHub fork">آدرس مخزن خودت در گیت‌هاب</span><input name="repo" placeholder="owner/repository"></label>
+<button type="button" class="primary" id="copy" data-en="Copy settings">کپی تنظیمات</button>
+<button type="submit" data-en="Download brand.json">دانلود brand.json</button>
+<div class="wide" id="links" hidden>
+<a target="_blank" id="actions" data-en="1. Enable Actions ↗">۱. فعال‌سازی Actions ↗</a> ·
+<a target="_blank" id="edit" data-en="2. Edit brand.json ↗">۲. ویرایش brand.json ↗</a>
+<p data-en="Replace the whole file on main and commit. Open Build v3 → Artifacts. Sign the Android APK before installation.">کل فایل را در main جایگزین و Commit کن. در اجرای Build v3 بخش Artifacts را باز کن. APK اندروید قبل از نصب به امضا نیاز دارد.</p>
+</div>
+</fieldset>
+<output aria-live="polite"></output>
+<div class="row"><button id="back" type="button" data-en="Back">قبلی</button><button class="primary" type="button" id="next" data-en="Continue">ادامه</button></div>
 </form>
-<div id="links" class="row"><a hidden id="edit" target="_blank" data-en="2. Edit brand.json ↗">۲. ویرایش تنظیمات ↗</a><a hidden target="_blank" id="actions" data-en="3. Get builds ↗">۳. دریافت خروجی‌ها ↗</a></div>
 </article><aside>
-<div id="device" dir="ltr"><div class="row"><img id="icon" src="logo.png" width="36"><strong id="brand">NovaDns</strong></div><div class="orb">⏻</div><b id="dns">DNS</b><div id="host"></div></div>
-<button id="theme" data-en="Light / Dark">روشن / تیره</button>
-<ol><li data-en="Fork all branches. Uncheck “Copy the main branch only”. Enable Actions in your fork.">از تمام شاخه‌ها فورک بگیر. گزینهٔ Copy the main branch only را بردار و Actions را در مخزن خودت فعال کن.</li>
-<li data-en="Copy your settings and replace brand.json in the v3 branch. Commit to start the build.">تنظیمات را کپی کن، در فایل brand.json شاخهٔ v3 جایگزین کن و Commit بزن.</li>
-<li data-en="Open the completed Build v3 run and download both artifacts. Sign the unsigned APK with your own key.">در اجرای موفق Build v3 هر دو فایل Artifacts را بگیر. APK بدون امضا را با کلید خودت امضا کن.</li></ol>
-<div class="row"><a class="primary" target="_blank" href="https://github.com/mahdinosrati/FeloDns-app/fork" data-en="1. Fork ↗">۱. فورک پروژه ↗</a><a href="https://github.com/mahdinosrati/FeloDns-app/blob/v3/STUDIO.md" target="_blank" data-en="Server & API ↗">سرور و API ↗</a></div>
-</aside></section></main>
-<script type="module">
-import {validate} from './validate.mjs'
-let $=id=>document.getElementById(id),form=$('form'),out=document.querySelector('output'),image='',en=false
-$('lang').onclick=()=>{en=!en;document.documentElement.dir=en?'ltr':'rtl';document.documentElement.lang=en?'en':'fa';$('lang').textContent=en?'فارسی':'English';for(let el of document.querySelectorAll('[data-en]')){el.dataset.fa??=el.textContent;el.textContent=en?el.dataset.en:el.dataset.fa}}
-$('theme').onclick=()=>$('device').classList.toggle('light')
-$('logo').onchange=async e=>{
- image='';$('icon').src='logo.png';let f=e.target.files[0];if(!f)return
- try{if(f.type!=='image/png'||f.size>5000000)throw Error('PNG ≤ 5 MB')
- let i=await createImageBitmap(f);if(i.width!==i.height)throw Error('1:1 PNG')
- let c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(i,0,0,256,256);image=c.toDataURL();$('icon').src=image;out.textContent=''}catch(e){out.textContent=e.message;e.target.value=''}
-}
-function values(){return Object.fromEntries(new FormData(form))}
-form.oninput=()=>{let b=values();$('device').style.setProperty('--accent',b.accent);$('brand').textContent=b.name;$('dns').textContent=b.dns||'DNS';$('host').textContent=b.site;out.textContent='';$('edit').hidden=$('actions').hidden=true}
-async function generate(copy){
- if(!form.reportValidity())return
- try{
- let b=values();if(image)b.logo=image
- validate(b)
- if(b.name.toLowerCase()==='felodns'||b.repo.toLowerCase()==='mahdinosrati/felodns-app')throw Error('name / repo')
- let data=JSON.stringify(b,null,2)
- if(copy)await navigator.clipboard.writeText(data)
- else{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='brand.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
- $('edit').href='https://github.com/'+b.repo+'/edit/v3/brand.json';$('actions').href='https://github.com/'+b.repo+'/actions/workflows/v3.yml';$('edit').hidden=$('actions').hidden=false
- out.textContent=copy?(en?'Copied ✓':'کپی شد ✓'):'brand.json ✓'
- }catch(e){out.textContent=(en?'Check ':'بررسی کن • ')+e.message}
-}
-form.onsubmit=e=>{e.preventDefault();generate(false)}
-$('copy').onclick=()=>generate(true)
-</script></html>
+<div class="row"><span data-en="Brand preview">پیش‌نمایش برند</span><button id="device">Android</button></div>
+<div id="screen" dir="ltr"><img id="icon" width="48" alt=""><h2 id="brand"></h2>
+<svg viewBox="0 0 100 100" width="110" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="M50 28v21 M38 36a20 20 0 1 0 24 0"/></svg>
+<strong id="connect"></strong><p id="address"></p></div>
+<div class="row"><button id="demo" data-en="Try example">بارگذاری نمونه</button><button id="load" data-en="Import JSON">ورود فایل JSON</button></div>
+<input hidden id="file" type="file" accept=".json">
+<small id="warning" hidden data-en="Demo addresses only. Replace them before production.">آدرس‌های نمونه عملیاتی نیستند. پیش از انتشار آن‌ها را تغییر بده.</small>
+</aside></section>
+<p><a href="https://github.com/mahdinosrati/FeloDns-app/blob/main/STUDIO.md" target="_blank" data-en="Setup and Android signing guide ↗">راهنمای راه‌اندازی و امضای اندروید ↗</a></p>
+</main><script type="module" src="studio.mjs"></script></html>

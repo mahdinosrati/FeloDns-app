@@ -1,18 +1,40 @@
-# FeloDns Studio • نسخه اختصاصی
+# FeloDns Studio
 
-[پنل ساخت](https://mahdinosrati.github.io/FeloDns-app/) · [کد نسخه ۳](https://github.com/mahdinosrati/FeloDns-app/tree/v3)
+[**باز کردن FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/)　·　[فورک مخزن](https://github.com/mahdinosrati/FeloDns-app/fork)　·　[سرور نمونه و قرارداد API](#rest)
 
-۱. مخزن را با تمام شاخه‌ها Fork کنید. تیک Copy the main branch only را بردارید. در مخزن خودتان Actions را فعال کنید. در صفحهٔ Studio فقط اطلاعات عمومی وارد کنید. نام را با یک حرف انگلیسی شروع کنید و در مجموع ۳ تا ۳۱ حرف یا رقم بگذارید. شناسهٔ برنامه را منحصربه‌فرد انتخاب کنید و بعد از انتشار تغییر ندهید. لوگوی PNG مربعی را انتخاب کنید. اگر لوگو انتخاب نکنید لوگوی نمونه باقی می‌ماند.
+برای سرویس DNS خودتان برنامهٔ ویندوز و اندروید بسازید. در Studio می‌توانید نام، لوگو، رنگ، زبان و تم اولیه را تغییر دهید و پیش‌نمایش برند را ببینید. ساخت برنامه به‌تنهایی سرور DNS یا حساب مشترک ایجاد نمی‌کند.
 
-۲. آدرس HTTPS پنل را بدون اسلش انتهایی وارد کنید. HyperDNS برای پنل سازگار با مسیرهای ip و sub است. سایر پنل‌ها باید قرارداد REST زیر را اجرا کنند. آدرس اصلی و جایگزین باید DNSهای قابل دسترس خودتان باشند. DNS جایگزین عمومی می‌تواند محدودیت‌ها و سیاست‌های سرویس شما را دور بزند.
+1. **مخزن را فورک کنید.** کپی شاخهٔ `main` کافی است. در فورک خودتان به **Actions** بروید و اجرای گردش‌کارها را فعال کنید.
+2. **برند و اتصال را تنظیم کنید.** در Studio شناسه‌ای یکتا، آدرس پایهٔ HTTPS پنل، نوع ارتباط (HyperDNS یا REST)، دو آدرس IPv4 و سایت خود را وارد کنید. کانال تلگرام اختیاری است.
+3. **ساخت را شروع کنید.** آدرس فورک را وارد کنید، تنظیمات را کپی کنید و با لینک ویرایش، کل محتوای `brand.json` را در شاخهٔ `main` جایگزین و Commit کنید.
+4. **خروجی را بگیرید.** در **Actions → Build v3** اجرای مربوط به همان تغییر را باز کنید. زیر **Artifacts**، بستهٔ **Windows-x64** شامل فایل MSI و **Android-ARM64-unsigned** شامل APK است. [قبل از نصب، APK را با کلید خودتان امضا کنید.](#android-signing)
 
-۳. تنظیمات را کپی کنید و با لینک ویرایش، محتوای brand.json را در شاخهٔ v3 فورک خودتان جایگزین و Commit کنید. در Actions اجرای Build v3 را باز کنید. در قسمت Artifacts بسته‌های Windows و Linux را بگیرید. فایل MSI برای ویندوز ۶۴ بیتی است. APK داخل Linux برای ARM64 است و باید پیش از نصب با کلید خودتان امضا شود. نمونهٔ دستور پایین صفحه است. رمز، فایل کلید، توکن کاربر و کلید مدیریت نباید به گیت بروند. نسخهٔ پشتیبان کلید و رمز را جداگانه نگه دارید.
+**آزمایش بدون سرور** — در **Build v3 → Run workflow** گزینهٔ نمونهٔ NovaDns را فعال کنید. این اجرا فایل مخزن را تغییر نمی‌دهد و آدرس‌های آن برای اتصال واقعی نیستند.
 
-۴. برای اجرای سرور نمونه روی لینوکس با Docker و Compose از دستورات پایین استفاده کنید. دامنه را مستقیم به IPv4 عمومی سرور وصل کنید. DNS_BIND آدرس IPv4 روی کارت شبکهٔ سرور است. پورت‌های ۸۰ و ۴۴۳ وب و ۵۳ UDP باید آزاد و در دسترس باشند. پورت ۸۰۸۰ فقط روی لوپ‌بک برای Caddy است. سرویس را پشت CDN قرار ندهید. خروجی add شامل دو مقدار محرمانهٔ مشترک است. با دستور list مصرف و تاریخ انقضا را ببینید و با remove دسترسی را لغو کنید. این نمونه درگاه پرداخت یا داشبورد فروش ندارد.
+فایل تنظیمات عمومی است. رمز، توکن مشترک، مسیر خصوصی مدیریت و کلید امضا را در آن قرار ندهید. برای ویرایش مجدد، فایل دانلودشده را با «ورود فایل JSON» باز کنید.
+
+نام باید با حرف لاتین شروع شود و در مجموع ۳ تا ۳۱ حرف لاتین یا رقم داشته باشد. لوگو را به صورت PNG مربع تا ۵ مگابایت انتخاب کنید یا از حرف اول نام استفاده کنید. برای به‌روزرسانی، نام، شناسه و کلید امضا را ثابت نگه دارید. هر دو DNS باید سیاست دسترسی شما را اجرا کنند.
+
+### راه‌اندازی سرور نمونه
+
+برای اجرای سرور نمونه روی لینوکس با Docker و Compose از دستورات پایین استفاده کنید. دامنه را مستقیم به IPv4 عمومی سرور وصل کنید. DNS_BIND آدرس IPv4 روی کارت شبکهٔ سرور است. پورت‌های ۸۰ و ۴۴۳ وب و ۵۳ UDP باید آزاد و در دسترس باشند. پورت ۸۰۸۰ فقط روی لوپ‌بک برای Caddy است. سرویس را پشت CDN قرار ندهید. خروجی add شامل دو مقدار محرمانهٔ مشترک است. با دستور list مصرف و تاریخ انقضا را ببینید و با remove دسترسی را لغو کنید. این نمونه درگاه پرداخت یا داشبورد فروش ندارد.
 
 ## Build your own app
 
-Fork **all branches** and enable Actions. Open [Studio](https://mahdinosrati.github.io/FeloDns-app/), choose a unique ASCII product name, package ID, square PNG, brand color, HTTPS panel URL, two IPv4 resolvers and your own GitHub repository. The form generates public configuration in the browser. Do not enter credentials. Paste the result into brand.json on **v3** and commit. Open Actions → Build v3 → Artifacts. Extract the Windows x64 MSI from Windows and ARM64 unsigned APK from Linux. Use a fresh checkout for each build because configuration rewrites installer and service sources. To publish updates, increment the version in the Rust, Tauri, web and packaging files, create a stable GitHub release tagged vX.Y.Z in your own repository and upload Name-X.Y.Z-x64.msi plus your signed APK. Windows downloads newer stable installers and checks GitHub's SHA-256 digest before offering installation. Android opens the release for manual installation.
+[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [Fork the repository](https://github.com/mahdinosrati/FeloDns-app/fork) · [API and sample server](#rest)
+
+Build Windows and Android clients for your own DNS service. Studio previews your name, icon, color, initial language and theme. You supply the compatible backend and resolvers.
+
+1. Fork only `main` and enable **Actions** in your fork.
+2. Set a unique app ID, HTTPS panel base URL, HyperDNS or REST, two resolver IPv4 addresses and your website. Telegram is optional.
+3. Paste your fork URL into Studio. Copy the settings, follow the edit link, replace all of `brand.json` on `main` and commit.
+4. Open the matching **Actions → Build v3** run. Under **Artifacts**, extract **Windows-x64** for the MSI and **Android-ARM64-unsigned** for the APK. [Sign the APK before installation](#android-signing).
+
+For a build-only test, select the NovaDns example in **Build v3 → Run workflow**. It uses placeholder addresses and leaves your repository unchanged.
+
+Only enter public settings. Keep passwords, subscriber tokens, private admin paths and signing keys out of the file. Download the JSON and import it later to edit your settings.
+
+Use 3–31 ASCII letters or digits starting with a letter. Upload a square PNG up to 5 MB or use the initial. Keep your name, ID and signing key stable across updates. Both resolvers must enforce your access policy.
 
 ### REST
 
@@ -42,7 +64,7 @@ The example creates a 30-day account with 1 decimal GB of **DNS payload**, count
 
 ### Android signing
 
-Use Android SDK Build Tools and a JDK. Run keytool once per product. Keep the keystore outside your checkout and use the same one for every update.
+Rename the extracted unsigned APK to `app-universal-release-unsigned.apk` for the commands below. Use Android SDK Build Tools and a JDK. Run keytool once per product. Keep the keystore outside your checkout and use the same one for every update.
 
 ```sh
 keytool -genkeypair -keystore "$HOME/brand.p12" -storetype PKCS12 -alias release -keyalg RSA -keysize 3072 -validity 10000

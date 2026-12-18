@@ -64,4 +64,17 @@ The following captures use sample data. Android layouts were previewed at a mobi
 
 ## Build your own edition
 
-Use [FeloDns Studio](https://mahdinosrati.github.io/FeloDns-app/) and the [self-hosting and API guide](../STUDIO.md) to configure branding, DNS and panel integration. Keep credentials and signing keys out of your repository.
+[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [Fork the repository](https://github.com/mahdinosrati/FeloDns-app/fork) · [API and sample server](../STUDIO.md#rest)
+
+Build Windows and Android clients for your own DNS service. Studio previews your name, icon, color, initial language and theme. You supply the compatible backend and resolvers.
+
+1. Fork only `main` and enable **Actions** in your fork.
+2. Set a unique app ID, HTTPS panel base URL, HyperDNS or REST, two resolver IPv4 addresses and your website. Telegram is optional.
+3. Paste your fork URL into Studio. Copy the settings, follow the edit link, replace all of `brand.json` on `main` and commit.
+4. Open the matching **Actions → Build v3** run. Under **Artifacts**, extract **Windows-x64** for the MSI and **Android-ARM64-unsigned** for the APK. [Sign the APK before installation](../STUDIO.md#android-signing).
+
+For a build-only test, select the NovaDns example in **Build v3 → Run workflow**. It uses placeholder addresses and leaves your repository unchanged.
+
+Only enter public settings. Keep passwords, subscriber tokens, private admin paths and signing keys out of the file. Download the JSON and import it later to edit your settings.
+
+[![Studio preview](images/Studio.png)](https://mahdinosrati.github.io/FeloDns-app/)
