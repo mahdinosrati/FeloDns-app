@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client'
 import {invoke} from '@tauri-apps/api/core'
 import {listen} from '@tauri-apps/api/event'
 import {getCurrentWindow} from '@tauri-apps/api/window'
-import {Sun,Moon,Minus,X,Power,Activity,History,Settings,House,Layers,CalendarDays,Copy,Send,ArrowUpRight,UserRound,ArrowLeft,RefreshCw,LogOut,Eye,EyeOff} from 'lucide-react'
+import {Sun,Moon,Minus,X,Power,Globe,History,Settings,House,Copy,Send,UserRound,ArrowLeft,RefreshCw,LogOut,Eye,EyeOff} from 'lucide-react'
 import b from '../brand.json'
 import logo from './logo.png'
 import './style.css'
@@ -12,8 +12,8 @@ const native=!!window.__TAURI_INTERNALS__,preview=!native&&location.search.inclu
 const api=(op,data=null)=>invoke('action',{op,data})
 const store=localStorage, read=k=>JSON.parse(store[k]||'{}'),save=(k,v)=>store[k]=JSON.stringify(v)
 const timer=s=>[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')
-const demo={name:'Arman',ip:'192.0.2.1',limit_bytes:25e9,used_bytes:6.5e9,expires_at:Date.now()/1000+18*86400}
-const state={account:preview?demo:null,on:preview,wanted:preview,busy:false,error:'',route:'',list:[],last:0,pings:preview?Array.from({length:45},(_,i)=>28+8*Math.sin(i/2)+5*Math.sin(i*1.7)):[],since:preview?Date.now()-5011000:0,log:read('history'),prefs:read('options'),version:'',message:''}
+const demo={name:'Arman',ip:'192.0.2.1',limit_bytes:25e9,used_bytes:6.5e9,expires_at:Date.now()/1000+18*86400+60}
+const state={account:preview?demo:null,on:preview,wanted:preview,busy:false,error:'',route:'',list:[],last:0,pings:preview?Array.from({length:50},(_,i)=>i===49?28:27+4*Math.sin(i*.74)+2*Math.cos(i*.32)+1.2*Math.sin(i*2.7)):[],since:preview?Date.now()-5021000:0,log:read('history'),prefs:read('options'),version:'',message:''}
 let redraw=()=>{},clear
 function text(f,e){return state.prefs.en?e:f}
 function notice(msg,system=false){
@@ -27,7 +27,7 @@ function quota(a){
  const pct=total?100*used/total:a.percent
  const gb=n=>(n/1e9).toFixed(2).replace(/\.?0+$/,'')+' GB'
  const parts=a.traffic?.split('/')||[]
- return {left:total?gb(Math.max(0,total-used)):a.left?.match(/[\d.,]+\s*[KMGT]?B/i)?.[0]||'∞',total:total?gb(total):parts[1]||'∞',used:total||a.used_bytes!=null?gb(used):parts[0]||'—',pct:pct==null?null:Math.max(0,Math.min(100,Math.round(100-pct))),days:a.expires_at?Math.max(0,Math.ceil((a.expires_at-Date.now()/1000)/86400)):null}
+ return {left:total?gb(Math.max(0,total-used)):a.left?.match(/[\d.,]+\s*[KMGT]?B/i)?.[0]||'∞',total:total?gb(total):parts[1]||'∞',used:total||a.used_bytes!=null?gb(used):parts[0]||'—',pct:pct==null?null:Math.max(0,Math.min(100,Math.round(100-pct))),days:a.expires_at?Math.max(0,Math.floor((a.expires_at-Date.now()/1000)/86400)):null}
 }
 function warn(){
  let q=quota(state.account)
@@ -93,32 +93,65 @@ let page
 function Wave({on}){
  const ref=useRef()
  useEffect(()=>{
- const c=ref.current,ctx=c.getContext('2d')
- let id,last=-100
- function frame(t){
- id=requestAnimationFrame(frame);if(t-last<33||document.hidden)return;last=t
- ctx.clearRect(0,0,600,600)
- let gradient=ctx.createLinearGradient(80,450,500,130)
- gradient.addColorStop(0,'#8051ff');gradient.addColorStop(.52,b.accent);gradient.addColorStop(1,'#00dcff')
- ctx.strokeStyle=gradient;ctx.globalAlpha=on?.44:.26;ctx.lineWidth=1.5
- for(let j=0;j<29;j++){
- ctx.beginPath()
- for(let n=0;n<=200;n++){
- const a=n*Math.PI/100,k=j/29,r=209+20*Math.sin(a*4+t*.001+k*4)+13*Math.cos(a*7-t*.0007+k*3)+8*Math.sin(2*a+k*7+t*.001)
- ctx.lineTo(300+r*Math.cos(a),300+r*Math.sin(a))
- }ctx.stroke()
- }}
- frame(0);return()=>cancelAnimationFrame(id)
- },[on])
- return <div className="wave"><canvas width="600" height="600" ref={ref}/><button className="power" onClick={toggle} aria-label="Power"><Power/></button></div>
+  const c=ref.current,ctx=c.getContext('2d')
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let id
+  function frame(time){
+   const t=time*.00055
+   const pixels=Math.max(1,Math.round(c.clientHeight*window.devicePixelRatio))
+   if(c.width!==pixels)c.width=c.height=pixels
+   ctx.setTransform(pixels/720,0,0,pixels/720,0,0)
+   ctx.clearRect(0,0,720,720)
+   ctx.lineWidth=Math.max(1.3,720/pixels*.78)
+   ctx.strokeStyle=getComputedStyle(c).color
+   for(let j=0;j<11;j++){
+    ctx.beginPath()
+    ctx.globalAlpha=.6-j*.025
+    for(let n=0;n<=192;n++){
+     const a=n*Math.PI/96,phase=t+j*.05
+     const r=184+j*12+16*Math.sin(5*a+phase)+8*Math.sin(3*a-phase)+6*Math.cos(2*a+t)
+     ctx.lineTo(360+r*Math.cos(a),360+r*Math.sin(a))
+    }
+    ctx.closePath();ctx.stroke()
+   }
+   if(!reduce.matches&&!document.hidden)id=requestAnimationFrame(frame)
+  }
+  function resume(){cancelAnimationFrame(id);frame(performance.now())}
+  reduce.addEventListener('change',resume)
+  document.addEventListener('visibilitychange',resume)
+  resume()
+  return()=>{cancelAnimationFrame(id);reduce.removeEventListener('change',resume);document.removeEventListener('visibilitychange',resume)}
+ },[])
+ return <div className={'wave'+(on?' connected':'')}><canvas aria-hidden="true" width="720" height="720" ref={ref}/><button className="power" onClick={toggle} aria-label="Power" aria-pressed={on}><Power/></button></div>
 }
 function Chart({values}){
- const max=Math.max(...values,1)*1.15,min=Math.min(...values,0)
- const pts=values.map((p,i)=>[i*300/Math.max(1,values.length-1),66-60*(p-min)/(max-min)])
- let d='M0 66'
- if(pts.length){d='M'+pts[0].join(' ');pts.slice(1).forEach(([x,y],i)=>{let [a,h]=pts[i],m=(a+x)/2;d+=' C'+[m,h,m,y,x,y].join(' ')})}
- return <svg viewBox="0 0 300 70" preserveAspectRatio="none" className="chart"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="#10dcaa" stopOpacity=".36"/><stop offset="1" stopColor="#10dcaa" stopOpacity="0"/></linearGradient></defs><path d={d+' L300 70 H0Z'} fill="url(#fade)"/><path d={d} stroke="#15d9a1" strokeWidth="2.2" fill="none"/></svg>
+ const ref=useRef(),last=useRef([])
+ useEffect(()=>{
+  const line=ref.current,area=line.previousElementSibling
+  const samples=Array.from({length:50},(_,i)=>values[Math.max(0,values.length-50+i)]||0)
+  const scale=Math.max(...samples,1)
+  const next=samples.map(v=>values.length?54-v*38/scale:56)
+  const from=last.current.length?last.current:next
+  const start=performance.now()
+  let id
+  function draw(now){
+   const p=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1-Math.pow(1-Math.min(1,(now-start)/650),3)
+   const ys=next.map((y,i)=>from[i]+(y-from[i])*p)
+   last.current=ys
+   let d='M0 '+ys[0]
+   for(let i=1;i<50;i++){
+    const x=i*10
+    d+=' C'+[x-5,ys[i-1],x-5,ys[i],x,ys[i]].join(' ')
+   }
+   line.setAttribute('d',d);area.setAttribute('d',d+' V64 H0Z')
+   if(p<1)id=requestAnimationFrame(draw)
+  }
+  draw(start)
+  return()=>cancelAnimationFrame(id)
+ },[values])
+ return <svg viewBox="0 0 490 64" preserveAspectRatio="none" className="chart" aria-hidden="true"><defs><linearGradient id="fade" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".18"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><path fill="url(#fade)"/><path ref={ref} stroke="currentColor" strokeWidth="1.25" vectorEffect="non-scaling-stroke" fill="none"/></svg>
 }
+
 function App(){
  const [,draw]=useState(0),[tab,setTab]=useState('home'),[visible,show]=useState(false)
  const s=state,p=s.prefs,a=s.account||{},q=quota(a),en=p.en,L=text
@@ -126,10 +159,10 @@ function App(){
  const theme=p.theme||'dark',light=theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  function option(k,v){p[k]=v;save('options',p);redraw()}
  async function check(manual){
- try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.0.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
+ try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.1.0','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
- if(preview&&location.search.includes('light'))option('theme','light')
+ if(preview)option('theme',location.search.includes('light')?'light':'dark')
  if(!native)return
  const clock=setInterval(redraw,1000),poll=setInterval(monitor,3500),updates=setInterval(()=>check(false),43200000)
  const unlisten=listen('toggle',toggle)
@@ -141,31 +174,41 @@ function App(){
  const copy=async v=>{try{await navigator.clipboard.writeText(v);notice(L('کپی شد','Copied'))}catch{notice(v)}}
  const link=k=>native?api(k):window.open(b[k],'_blank','noopener')
  const status=s.on?L('متصل هستید','Connected'):s.busy?L('در حال اتصال','Connecting'):s.wanted?L('تلاش مجدد','Reconnecting'):L('اتصال قطع است','Disconnected')
- return <main className={light?'light':''} style={{'--blue':b.accent}} dir={en?'ltr':'rtl'}>
- <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.0.1</small><span className="grow" data-tauri-drag-region/>
- <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
- <button className="phone" onClick={()=>page('settings')}><UserRound/></button>
- <button className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
+ return <main lang={en?"en":"fa"} className={light?'light':'dark'} style={{'--accent':b.accent}} dir={en?'ltr':'rtl'}>
+ <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.1</small><span className="grow" data-tauri-drag-region/>
+ <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button aria-label={L("تغییر تم","Toggle theme")} onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
+ <button aria-label={L("انتقال به سینی سیستم","Hide to tray")} className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button aria-label={L("بستن","Close")} className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
  {tab==='home'?<section>
  <div className="hero"><Wave on={s.on}/><div className="status">
  <button className="user" onClick={()=>page(store.saved||preview?'settings':'login')}><UserRound/>{a.name||L(store.saved?'حساب من':'ورود به حساب',store.saved?'Account':'Sign in')}</button>
  <h1><em className={s.on?'online':''}/>{status}</h1>
  <div className="time">{s.on?timer((Date.now()-s.since)/1000):'00:00:00'}</div>
  {s.error&&<small>{s.error}</small>}
- </div><div className="addresses" dir="ltr"><button onClick={()=>copy(b.dns)}><Copy/> DNS <b>{b.dns}</b></button>{a.ip&&<button onClick={()=>copy(a.ip)}><Copy/> IP <b>{a.ip}</b></button>}</div></div>
- <div className="card"><div className="ping"><div className="row"><span><Activity/>{L('پینگ زنده','Live ping')}</span><b dir="ltr">{s.pings.at(-1)?.toFixed(0)||'—'} ms</b></div><Chart values={s.pings}/></div>
- <div className="quota"><div className="row"><span><Layers/>{L('حجم باقی‌مانده','Data left')}</span><b dir="ltr">{s.account?q.left+' / '+q.total:'—'}</b></div><div className="bar"><div style={{width:(q.pct??0)+'%'}}/></div><div className="row small"><span>{L('مصرف','Used')} {q.used}</span>{q.pct!=null?q.pct+'%':'—'}</div><div className="row"><span><CalendarDays/>{L('انقضای اشتراک','Expires')}</span>{!s.account?'—':<bdi>{expiryLabel(a.expires_at,en)}</bdi>}</div></div></div>
- </section>:<article><button onClick={()=>page('home')}><ArrowLeft/>{L('خانه','Home')}</button>
+</div>
+ <div className="addresses" dir="ltr">
+ {[[b.dns,'DNS'],[a.ip,'IP']].map(([value,label])=><button key={label} disabled={!value} onClick={()=>copy(value)} aria-label={L('کپی ','Copy ')+label}><span>{label}</span><b>{value||'—'}</b><Copy/></button>)}
+ </div></div>
+ <div className="card" dir="ltr">
+ <div className="ping"><div>{L('پینگ زنده','Live ping')}</div>
+ <div className="metric">{s.pings.at(-1)?.toFixed(0)||'—'} <small>ms</small></div>
+ <Chart values={s.pings}/></div>
+ <div className="quota"><div>{L('حجم باقی‌مانده','Data left')}</div>
+ <div className="metric">{s.account?(/GB$/i.test(q.total.trim())?q.left.replace(/\s*GB$/i,''):q.left)+' / '+q.total.trim().replace(/\s*GB$/i,''):'—'}{s.account&&/GB$/i.test(q.total.trim())&&<small> GB</small>}</div>
+ <div className="meter"><div className="bar"><div style={{width:(q.pct??0)+'%'}}/></div>{q.pct!=null?q.pct+'%':'—'}</div>
+ <small dir={en?'ltr':'rtl'}>{!s.account?'—':<><bdi>{expiryLabel(a.expires_at,en)}</bdi>{q.days>0&&L(' تا انقضا',' left')}</>}</small>
+ </div></div>
+
+ </section>:<article key={tab}><button onClick={()=>page('home')}><ArrowLeft className="back"/>{L('خانه','Home')}</button>
  {tab==='login'?<form onSubmit={async e=>{e.preventDefault();const f=new FormData(e.target);await connect(Object.fromEntries(f));if(s.on)page('home')}}>
- <h2>{L('ورود به حساب','Sign in')}</h2><input name="token" dir="ltr" required placeholder={L('لینک اشتراک یا توکن','Token or subscription URL')}/><div className="field"><input name="secret" dir="ltr" required type={visible?'text':'password'} placeholder={L('رمز ثبت','Registration secret')}/><button type="button" onClick={()=>show(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div><small>{L('اطلاعات ورود به‌صورت رمزگذاری‌شده روی دستگاه ذخیره می‌شود.','Credentials are encrypted on this device.')}</small><button className="primary" disabled={s.busy}>{L('ورود و اتصال','Sign in and connect')}</button>{s.error}</form>:tab==='history'?<><h2>{L('تاریخچه هفت روز اخیر','Last seven days')}</h2><div className="row">{L('تاریخ','Date')}<span>{L('زمان استفاده','Duration')}</span>{L('میانگین پینگ','Average ping')}</div>{Object.entries(s.log).sort().reverse().map(([day,r])=><div key={day} className="row">{day}<b>{timer(r.seconds)}</b>{Math.round(r.sum/r.count)} ms</div>)}</>:<>
- <h2>{L('تنظیمات','Settings')}</h2>
+ <h2>{L('ورود به حساب','Sign in')}</h2><input name="token" dir="ltr" required placeholder={L('لینک اشتراک یا توکن','Token or subscription URL')}/><div className="field"><input name="secret" dir="ltr" required type={visible?'text':'password'} placeholder={L('رمز ثبت','Registration secret')}/><button type="button" aria-label={L("نمایش یا پنهان کردن رمز","Toggle password visibility")} onClick={()=>show(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div><small>{L('اطلاعات ورود به‌صورت رمزگذاری‌شده روی دستگاه ذخیره می‌شود.','Credentials are encrypted on this device.')}</small><button className="primary" disabled={s.busy}>{L('ورود و اتصال','Sign in and connect')}</button>{s.error}</form>:tab==='history'?<><h2>{L('تاریخچه هفت روز اخیر','Last seven days')}</h2><div className="row">{L('تاریخ','Date')}<span>{L('زمان استفاده','Duration')}</span>{L('میانگین پینگ','Average ping')}</div>{Object.entries(s.log).sort().reverse().map(([day,r])=><div key={day} className="row">{day}<b>{timer(r.seconds)}</b>{Math.round(r.sum/r.count)} ms</div>)}</>:<>
+ <h2>{L('تنظیمات','Settings')}</h2>{s.account&&<div className="row">{L('حجم مصرف‌شده','Data used')}<bdi>{q.used}</bdi></div>}
  <div className="row">{L('ظاهر','Theme')}<select value={theme} onChange={e=>option('theme',e.target.value)}><option value="dark">{L('تیره','Dark')}</option><option value="light">{L('روشن','Light')}</option><option value="auto">{L('سیستم','System')}</option></select></div>
  {!mobile&&<div className="row">{L('شبکه','Network')}<select disabled={s.wanted} value={p.adapter||''} onChange={e=>option('adapter',e.target.value)}><option value="">{L('خودکار','Automatic')}</option>{s.list.map(v=><option key={v}>{v}</option>)}</select></div>}
  {[['retry',L('اتصال مجدد خودکار','Reconnect'),true],['auto',L('اتصال هنگام اجرا','Connect on launch'),false],['notify',L('اعلان‌ها','Notifications'),true]].map(([k,label,d])=><label className="row" key={k}>{label}<input type="checkbox" checked={p[k]??d} onChange={e=>option(k,e.target.checked)}/></label>)}
- <div className="row"><button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button><button onClick={()=>link('telegram')}><Send/>Telegram</button><button onClick={()=>link('site')}>{new URL(b.site).hostname}</button></div>
+ <div className="row"><button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button><button onClick={()=>link('telegram')}><Send/>Telegram</button><button onClick={()=>link('site')}><Globe/>{L('وب‌سایت','Website')}</button></div>
  <div className="row"><button onClick={()=>copy(b.backup)}><Copy/>{b.backup}</button>{store.saved?<button disabled={s.busy} onClick={async()=>{await stop();await api('forget');delete store.saved;delete store.history;s.log={};s.account=null;page('home')}}><LogOut/>{L('خروج از حساب','Sign out')}</button>:<button onClick={()=>page('login')}>{L('ورود','Sign in')}</button>}</div>
  </>}</article>}
- <footer dir="ltr"><button className="desktop" onClick={()=>link('site')}>{new URL(b.site).hostname}<ArrowUpRight/></button><button className="desktop" onClick={()=>link('telegram')}><Send/></button><span className="grow desktop"/>
+ <footer dir="ltr"><button className="desktop" aria-label={L("وب‌سایت","Website")} onClick={()=>link('site')}><Globe/></button><button className="desktop" aria-label="Telegram" onClick={()=>link('telegram')}><Send/></button><span className="grow desktop"/>
  {['settings','history','home'].map((k,i)=><button key={k} className={(i===2?'phone ':'')+(tab===k?'active':'')} onClick={()=>page(k)}>{[<Settings/>,<History/>,<House/>][i]}{[L('تنظیمات','Settings'),L('تاریخچه','History'),L('خانه','Home')][i]}</button>)}</footer>
  {s.message&&<aside>{s.message}</aside>}</main>
 }
