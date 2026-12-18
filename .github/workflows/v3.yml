@@ -29,8 +29,12 @@ jobs:
           cache-on-failure: true
           cache-all-crates: true
       - run: npm ci
+      - run: node tools/configure.mjs
+      - run: npx tauri icon web/logo.png
       - if: runner.os == 'Windows'
-        run: npx tauri build --no-bundle
+        run: |
+          npx tauri build --no-bundle
+          ./tools/msi.ps1
       - if: runner.os == 'Linux'
         run: |
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
@@ -40,6 +44,7 @@ jobs:
           allprojects { buildscript.repositories { google(); maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } }; repositories { google(); maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } } }' > ~/.gradle/init.d/mirror.gradle
           npx tauri android init --ci
           if test -f tools/android.mjs; then node tools/android.mjs; fi
+          npx tauri icon web/logo.png
           npx tauri android build --apk --target aarch64
       - uses: actions/upload-artifact@v4
         if: always()
@@ -47,8 +52,9 @@ jobs:
           name: ${{ runner.os }}
           path: |
             src-tauri/Cargo.lock
-            src-tauri/target/release/felodns.exe
+            *-x64.msi
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build.gradle.kts
             src-tauri/gen/android/app/src/main/AndroidManifest.xml
+
 

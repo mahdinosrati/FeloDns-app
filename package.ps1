@@ -1,6 +1,7 @@
+param([switch]$Native)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-& .\build.ps1
+if (!$Native) { & .\build.ps1 }
 $version = '3.14.1'
 $expected = '15D50463C73DCE31FBEA5440AC33AF47E92D54D4188166D207E9E39577B8FE0F'
 $cache = Join-Path $PSScriptRoot 'obj'
@@ -17,3 +18,4 @@ if ($LASTEXITCODE -ne 0) { throw 'WiX compilation failed' }
 & "$dir\tools\light.exe" -nologo -pdbout obj\Setup.wixpdb -out FeloDns-Setup.msi obj\Setup.wixobj
 if ($LASTEXITCODE -ne 0) { throw 'MSI packaging failed' }
 Get-FileHash FeloDns-Setup.msi -Algorithm SHA256
+
