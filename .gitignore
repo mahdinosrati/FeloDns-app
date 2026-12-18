@@ -1,0 +1,11 @@
+*.exe
+*.g.resources
+*.log
+*.zip
+*.bin
+.vs/
+obj/
+bin/
+*.user
+*.pfx
+.env
