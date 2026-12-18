@@ -27,3 +27,8 @@ tauri-plugin-single-instance="2"
 opt-level=2
 codegen-units=16
 strip=true
+
+[dependencies.uuid]
+version="1"
+features=["v4"]
+

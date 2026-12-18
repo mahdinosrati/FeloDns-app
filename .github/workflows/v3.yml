@@ -35,7 +35,11 @@ jobs:
         run: |
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          mkdir -p ~/.gradle/init.d
+          echo 'beforeSettings { settings -> settings.pluginManagement.repositories { maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }; google(); gradlePluginPortal(); mavenCentral() } }
+          allprojects { buildscript.repositories { google(); maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } }; repositories { google(); maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } } }' > ~/.gradle/init.d/mirror.gradle
           npx tauri android init --ci
+          if test -f tools/android.mjs; then node tools/android.mjs; fi
           npx tauri android build --apk --target aarch64
       - uses: actions/upload-artifact@v4
         if: always()
@@ -47,3 +51,4 @@ jobs:
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build.gradle.kts
             src-tauri/gen/android/app/src/main/AndroidManifest.xml
+
