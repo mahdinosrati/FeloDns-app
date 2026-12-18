@@ -53,7 +53,12 @@ async function stop(){
 }
 async function connect(credentials){
  const s=state
- if(s.busy||!native)return
+ if(s.busy||!native||s.consent)return
+ if(mobile&&!store.dnsConsent){
+  const accepted=await new Promise(resolve=>{s.consent=resolve;redraw()})
+  if(!accepted)return
+  store.dnsConsent='yes'
+ }
  s.busy=true;s.error='';s.wanted=true;redraw()
  try{
  const net=await api('network',s.prefs.adapter||'')
@@ -159,7 +164,7 @@ function App(){
  const theme=p.theme||'dark',light=theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  function option(k,v){p[k]=v;save('options',p);redraw()}
  async function check(manual){
- try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.1.0','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
+ try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.1.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
  if(preview)option('theme',location.search.includes('light')?'light':'dark')
@@ -171,11 +176,12 @@ function App(){
  api('network','').then(v=>{s.list=v.names||[];if(mobile&&v.active)connect()}).catch(()=>{})
  return()=>{clearInterval(clock);clearInterval(poll);clearInterval(updates);unlisten.then(f=>f())}
  },[])
+ const decide=ok=>{const done=s.consent;s.consent=null;redraw();done(ok)}
  const copy=async v=>{try{await navigator.clipboard.writeText(v);notice(L('کپی شد','Copied'))}catch{notice(v)}}
  const link=k=>native?api(k):window.open(b[k],'_blank','noopener')
  const status=s.on?L('متصل هستید','Connected'):s.busy?L('در حال اتصال','Connecting'):s.wanted?L('تلاش مجدد','Reconnecting'):L('اتصال قطع است','Disconnected')
  return <main lang={en?"en":"fa"} className={light?'light':'dark'} style={{'--accent':b.accent}} dir={en?'ltr':'rtl'}>
- <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.1</small><span className="grow" data-tauri-drag-region/>
+ <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.1.1</small><span className="grow" data-tauri-drag-region/>
  <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button aria-label={L("تغییر تم","Toggle theme")} onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
  <button aria-label={L("انتقال به سینی سیستم","Hide to tray")} className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button aria-label={L("بستن","Close")} className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
  {tab==='home'?<section>
@@ -210,6 +216,16 @@ function App(){
  </>}</article>}
  <footer dir="ltr"><button className="desktop" aria-label={L("وب‌سایت","Website")} onClick={()=>link('site')}><Globe/></button><button className="desktop" aria-label="Telegram" onClick={()=>link('telegram')}><Send/></button><span className="grow desktop"/>
  {['settings','history','home'].map((k,i)=><button key={k} className={(i===2?'phone ':'')+(tab===k?'active':'')} onClick={()=>page(k)}>{[<Settings/>,<History/>,<House/>][i]}{[L('تنظیمات','Settings'),L('تاریخچه','History'),L('خانه','Home')][i]}</button>)}</footer>
+{s.consent&&<div className="consent"><div role="dialog" aria-modal="true" aria-labelledby="purpose">
+ <h2 id="purpose">{L('اتصال DNS و حریم خصوصی','DNS and privacy')}</h2>
+ <p>{L('برای ثبت IP عمومی و بررسی اشتراک، اطلاعات ورود به پنل زیر ارسال می‌شود.','Your sign-in details go to this panel to register your public IP and check your subscription.')}</p>
+ <bdi>{new URL(b.panel).host}</bdi>
+ <p>{L('برنامه از VPN محلی اندروید فقط برای هدایت درخواست‌های DNS استفاده می‌کند. نام دامنه‌ها با DNS معمولی و بدون رمزگذاری به سرور اصلی یا جایگزین ارسال می‌شود. سایر ترافیک اینترنت از این مسیر عبور نمی‌کند.','The local Android VPN forwards only DNS queries. Domain names are sent over unencrypted DNS to the primary or backup resolver. Other internet traffic is not routed through this VPN.')}</p>
+ <bdi>{b.dns} · {b.backup}</bdi>
+ <button className="primary" onClick={()=>decide(true)}>{L('موافقم و ادامه می‌دهم','Agree and continue')}</button>
+ <button onClick={()=>decide(false)}>{L('انصراف','Cancel')}</button>
+ </div></div>}
+
  {s.message&&<aside>{s.message}</aside>}</main>
 }
 createRoot(document.getElementById('root')).render(<App/>)

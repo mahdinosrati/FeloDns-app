@@ -18,7 +18,8 @@ main.light{
 }
 button,input,select{font:inherit;color:inherit}
 button,span,header,footer,.row,h1,.field,.meter{display:flex;align-items:center;gap:8px}
-button{color:var(--ink);background:transparent;cursor:pointer;justify-content:center;border:none;padding:6px;border-radius:9px;transition:background-color .2s,box-shadow .3s,transform .25s,color .25s}
+button{color:var(--ink);background:transparent;cursor:default;justify-content:center;border:none;padding:6px;border-radius:9px;transition:background-color .2s,box-shadow .3s,transform .25s,color .25s}
+button *{pointer-events:none;cursor:inherit}
 button svg{display:block;flex:none;stroke:currentColor;opacity:1;visibility:visible;pointer-events:none;width:18px;height:18px;stroke-width:1.55}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 button:active{transform:scale(.97)}
@@ -96,3 +97,4 @@ aside{position:absolute;bottom:72px;background:var(--solid);border-radius:18px;a
 
 @media(min-width:621px){footer button:nth-of-type(3){order:1}}
 main[lang=en] .back{transform:none} .quota .metric{font-size:clamp(18px,3vw,24px)} @media(max-width:620px){.quota .metric{font-size:21px}}
+.consent{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#080e18aa;padding:20px;overflow:auto}.consent>div{max-width:390px;padding:20px;background:var(--solid);border-radius:18px;line-height:1.9}.consent button{width:100%;margin-top:8px}

@@ -47,6 +47,10 @@ jobs:
           if test -f tools/android.mjs; then node tools/android.mjs; fi
           npx tauri icon web/logo.png
           npx tauri android build --apk --target aarch64
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*unsigned.apk' -print -quit)
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/aapt2" dump permissions "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
