@@ -1,8 +1,8 @@
 name: Build v3
 on:
   push:
-    branches: [v3]
-    paths-ignore: ['docs/**', 'server/**', '*.md']
+    branches: [main, v3]
+    paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/logo.png', 'server/**', '*.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,6 +57,3 @@ jobs:
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build.gradle.kts
             src-tauri/gen/android/app/src/main/AndroidManifest.xml
-
-
-

@@ -1,62 +1,65 @@
-# FeloDns 2.1.0 for Windows
+<div align="center">
 
-[Download FeloDns-Setup.msi](https://github.com/mahdinosrati/FeloDns-app/releases/latest/download/FeloDns-Setup.msi) · [Release notes and checksums](https://github.com/mahdinosrati/FeloDns-app/releases/latest) · [راهنمای فارسی](../README.md)
+<img src="../web/logo.png" width="80" alt="FeloDns">
 
-FeloDns registers your public IP with your Felo subscription and configures IPv4 DNS on a Windows network adapter. You can connect from the animated wave or the system tray.
+# FeloDns 3.1.0
 
-![Connected dashboard with sample account and usage](images/Light.png)
+**Stable release for Windows and Android**
 
-## Installation and first connection
+[Download Windows x64 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-arm64.apk)
 
-**Upgrading from 2.0.0?** Disconnect and exit the portable app, including its tray icon. Its updater only looks for an EXE. Download and install the [2.1.0 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v2.1.0/FeloDns-Setup.msi) manually once, then use the new Start menu shortcut.
+[راهنمای فارسی](../README.md) · [SHA-256 checksums](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.1.0) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
 
-1. Download **FeloDns-Setup.msi** for 64-bit Windows with .NET Framework 4.8 or later. The installer is unsigned and SmartScreen may show a warning. Compare the SHA-256 below with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v2.1.0/SHA256SUMS.txt) before installation.
-2. Run the MSI and approve the administrator prompt. It installs the desktop client and the **FeloDnsResolver** Windows service. Open **FeloDns** from Start and select **EN**. Launching the installed client, connecting and disconnecting use standard user privileges.
-3. Click the wave or open Settings. Enter your subscription link or token and your **registration secret**. Keep the panel administrator password out of the app.
-4. Choose your active network adapter and click **Connect and register IP**. The app saves the previous DNS settings, configures the adapter and checks the primary resolver. If the initial check fails it attempts to restore the previous settings.
+</div>
 
-```powershell
-Get-FileHash .\FeloDns-Setup.msi -Algorithm SHA256
+FeloDns registers your public IP with your subscription panel and configures DNS. Version 3.1 introduces the Soft Glass interface, smoother waves and chart transitions, improved icon contrast on hover and a globe shortcut for the website. The initial defaults are Persian and dark mode. Select **EN** in the header to switch languages.
+
+## Windows x64
+
+1. Disconnect and quit any previous version, including the tray app. Download the [Windows installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-x64.msi). You need WebView2 and .NET Framework 4.8 or later. The MSI has no Authenticode signature and Windows may show a warning. Compare the output of the following command with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/SHA256SUMS.txt).
+
+   ```powershell
+   Get-FileHash .\FeloDns-3.1.0-x64.msi -Algorithm SHA256
+   ```
+
+2. Run the MSI and approve installation of the FeloDnsResolver service. Installation and upgrades require administrator privileges. Normal launches, connections and disconnections use your standard account.
+3. Launch FeloDns from Start. The app selects the network adapter automatically. To choose another adapter, disconnect and open Settings.
+4. Use the minus button to hide the window in the system tray. The tray menu offers quick connection, disconnection and exit. Disconnecting or quitting restores your previous IPv4 DNS settings.
+
+The MSI upgrades installed versions 2.1 and 3.0. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
+
+## Android ARM64
+
+1. Download the [signed APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.1.0/FeloDns-3.1.0-arm64.apk) on Android 8 or later with an ARM64 processor. Allow installation from your chosen source if prompted. To upgrade from the official 3.0 APK, install over the existing app.
+2. Approve the VPN permission on first connection. Only DNS traffic uses the local VPN interface. Another VPN, Android Private DNS or a browser-specific secure DNS provider may interfere.
+3. If switching between Wi-Fi and cellular interrupts your session, reopen the app and reconnect. Background restrictions may delay periodic IP registration.
+
+Android signing certificate SHA-256
+
+```text
+74122e94cfcbd6d68d9d4a85fbaca58af30bc8858c4694ced109a0848efc2036
 ```
 
-## Day-to-day controls
+## Connect and manage your account
 
-| Control | Action |
+- Press the power button and enter your subscription link or token and **subscriber registration secret**. Never enter an administrator password. Choose **Sign in and connect**. Press power again to disconnect.
+- While connected, the active app refreshes registration every three minutes and checks for network changes. Automatic reconnection, notifications and connection on launch are available in Settings.
+- The live chart measures DNS query response time. History shows seven days of local connection duration and average latency. The subscription card shows remaining data and expiry, with a countdown during the last day.
+- Use the copy icons for IP and DNS. Select the sun or moon to switch themes, or choose System in Settings.
+- Login details are encrypted on your device. Signing out clears saved credentials and local history. If an address is already assigned to another subscriber, contact support. For Windows service errors, check FeloDnsResolver and repair the MSI installation.
+
+## Screenshots
+
+The following captures use sample data. Android layouts were previewed at a mobile viewport size.
+
+| Windows dark | Windows light |
 | --- | --- |
-| Wave or connection button | Connect with saved credentials or disconnect and restore DNS |
-| Minimize | Keep running in the system tray. Double-click to reopen, or right-click for quick actions |
-| Close or Exit | Restore the previous DNS configuration and quit |
-| IP or DNS address | Copy the address |
-| DNS test | Query the primary resolver directly for the A record of example.com on UDP port 53 |
-| History | Review seven days of local connection time and average successful ping responses |
-| Settings | Select dark, light or system theme. Disconnect before forgetting the saved login |
+| ![Windows dark](images/Windows-Dark.png) | ![Windows light](images/Windows-Light.png) |
 
-The wave is gray when disconnected, purple during connection or recovery, blue when connected, orange when ping is high or missing, and red on error. The ping chart uses green below 100 ms, yellow from 100 to under 160 ms, and red from 160 ms. A missing ICMP reply can occur while DNS still works.
+| Android dark | Android light |
+| --- | --- |
+| <img src="images/Android-Dark.png" width="320" alt="Android dark"> | <img src="images/Android-Light.png" width="320" alt="Android light"> |
 
-![Dark theme with Persian interface](images/Dark.png)
+## Build your own edition
 
-Screenshots show sample data. The client refreshes IP registration every three minutes, watches for Ethernet and Wi-Fi route changes, and retries every 15 seconds while waiting for connectivity. Windows notification settings determine whether alerts appear.
-
-## Network and privacy
-
-- The selected IPv4 adapter uses **37.221.93.182** and **1.1.1.1**. The secondary resolver may also receive queries. VPNs and browsers with independent DNS settings can use a different resolver.
-- The subscription service receives the registration secret and public IP. Windows DPAPI protects saved credentials for the current Windows user. Forgetting the login leaves local usage statistics and server-side IP registration intact.
-- The service attempts to restore the previous settings if the app exits unexpectedly or the service restarts. Reconnect the original adapter if needed.
-
-## Updates
-
-The default public repository is `mahdinosrati/FeloDns-app`. To check manually, open History and select **Save & check**. Use only a trusted repository. Clear the field and save to disable downloads.
-
-The app checks GitHub Releases on startup and every 12 hours. It verifies the asset size and SHA-256 digest and saves the file under `%LOCALAPPDATA%\FeloDns\Updates`. Close the running version before launching the new file manually.
-
-To uninstall, disconnect and exit, then remove FeloDns from Windows Settings → Apps. Upgrading or removing the service requires administrator approval.
-
-## Build from source
-
-On 64-bit Windows with .NET Framework 4.8, run the following in PowerShell 7 from the repository root.
-
-```powershell
-.\package.ps1
-```
-
-The packaging script compiles the client and service with the .NET Framework compiler, verifies the pinned WiX 3.14.1 package from NuGet and creates `FeloDns-Setup.msi`. Install the MSI to test both components together. The [SIL Open Font License](../OFL.txt) applies to the bundled fonts.
+Use [FeloDns Studio](https://mahdinosrati.github.io/FeloDns-app/) and the [self-hosting and API guide](../STUDIO.md) to configure branding, DNS and panel integration. Keep credentials and signing keys out of your repository.
