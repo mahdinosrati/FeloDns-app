@@ -13,7 +13,7 @@ const api=(op,data=null)=>invoke('action',{op,data})
 const store=localStorage, read=k=>JSON.parse(store[k]||'{}'),save=(k,v)=>store[k]=JSON.stringify(v)
 const timer=s=>[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')
 const demo={name:'Arman',ip:'192.0.2.1',limit_bytes:25e9,used_bytes:6.5e9,expires_at:Date.now()/1000+18*86400+60}
-const state={account:preview?demo:null,on:preview,wanted:preview,busy:false,error:'',route:'',list:[],last:0,pings:preview?Array.from({length:50},(_,i)=>i===49?28:27+4*Math.sin(i*.74)+2*Math.cos(i*.32)+1.2*Math.sin(i*2.7)):[],since:preview?Date.now()-5021000:0,log:read('history'),prefs:read('options'),version:'',message:''}
+const state={account:preview?demo:null,on:preview,wanted:preview,busy:false,error:'',route:'',list:[],last:0,pings:preview?Array.from({length:50},(_,i)=>i===49?28:27+4*Math.sin(i*.74)+2*Math.cos(i*.32)+1.2*Math.sin(i*2.7)):[],since:preview?Date.now()-5021000:0,log:read('history'),prefs:{theme:b.theme||'dark',en:b.language==='en',...read('options')},version:'',message:''}
 let redraw=()=>{},clear
 function text(f,e){return state.prefs.en?e:f}
 function notice(msg,system=false){
@@ -211,10 +211,10 @@ function App(){
  <div className="row">{L('ظاهر','Theme')}<select value={theme} onChange={e=>option('theme',e.target.value)}><option value="dark">{L('تیره','Dark')}</option><option value="light">{L('روشن','Light')}</option><option value="auto">{L('سیستم','System')}</option></select></div>
  {!mobile&&<div className="row">{L('شبکه','Network')}<select disabled={s.wanted} value={p.adapter||''} onChange={e=>option('adapter',e.target.value)}><option value="">{L('خودکار','Automatic')}</option>{s.list.map(v=><option key={v}>{v}</option>)}</select></div>}
  {[['retry',L('اتصال مجدد خودکار','Reconnect'),true],['auto',L('اتصال هنگام اجرا','Connect on launch'),false],['notify',L('اعلان‌ها','Notifications'),true]].map(([k,label,d])=><label className="row" key={k}>{label}<input type="checkbox" checked={p[k]??d} onChange={e=>option(k,e.target.checked)}/></label>)}
- <div className="row"><button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button><button onClick={()=>link('telegram')}><Send/>Telegram</button><button onClick={()=>link('site')}><Globe/>{L('وب‌سایت','Website')}</button></div>
+ <div className="row"><button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button>{b.telegram&&<button onClick={()=>link('telegram')}><Send/>Telegram</button>}<button onClick={()=>link('site')}><Globe/>{L('وب‌سایت','Website')}</button></div>
  <div className="row"><button onClick={()=>copy(b.backup)}><Copy/>{b.backup}</button>{store.saved?<button disabled={s.busy} onClick={async()=>{await stop();await api('forget');delete store.saved;delete store.history;s.log={};s.account=null;page('home')}}><LogOut/>{L('خروج از حساب','Sign out')}</button>:<button onClick={()=>page('login')}>{L('ورود','Sign in')}</button>}</div>
  </>}</article>}
- <footer dir="ltr"><button className="desktop" aria-label={L("وب‌سایت","Website")} onClick={()=>link('site')}><Globe/></button><button className="desktop" aria-label="Telegram" onClick={()=>link('telegram')}><Send/></button><span className="grow desktop"/>
+ <footer dir="ltr"><button className="desktop" aria-label={L("وب‌سایت","Website")} onClick={()=>link('site')}><Globe/></button>{b.telegram&&<button className="desktop" aria-label="Telegram" onClick={()=>link('telegram')}><Send/></button>}<span className="grow desktop"/>
  {['settings','history','home'].map((k,i)=><button key={k} className={(i===2?'phone ':'')+(tab===k?'active':'')} onClick={()=>page(k)}>{[<Settings/>,<History/>,<House/>][i]}{[L('تنظیمات','Settings'),L('تاریخچه','History'),L('خانه','Home')][i]}</button>)}</footer>
 {s.consent&&<div className="consent"><div role="dialog" aria-modal="true" aria-labelledby="purpose">
  <h2 id="purpose">{L('اتصال DNS و حریم خصوصی','DNS and privacy')}</h2>
@@ -229,4 +229,3 @@ function App(){
  {s.message&&<aside>{s.message}</aside>}</main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
-

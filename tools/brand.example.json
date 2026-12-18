@@ -1,0 +1,14 @@
+{
+  "name": "NovaDns",
+  "id": "org.example.novadns",
+  "accent": "#379b93",
+  "language": "en",
+  "theme": "light",
+  "panel": "https://panel.example.org",
+  "protocol": "session",
+  "dns": "192.0.2.10",
+  "backup": "192.0.2.11",
+  "site": "https://example.org",
+  "telegram": "",
+  "repo": "example/NovaDns"
+}

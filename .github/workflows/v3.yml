@@ -2,8 +2,13 @@ name: Build v3
 on:
   push:
     branches: [main, v3]
-    paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/logo.png', 'server/**', '*.md']
+    paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/studio.*', 'docs/logo.png', 'server/**', '*.md']
   workflow_dispatch:
+    inputs:
+      example:
+        description: Build the non-production NovaDns example instead of brand.json
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -18,6 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - if: github.event_name == 'workflow_dispatch' && inputs.example
+        shell: bash
+        run: cp tools/brand.example.json brand.json
+      - run: node tools/brand.test.mjs
+      - run: node tools/configure.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,7 +40,6 @@ jobs:
           cache-on-failure: true
           cache-all-crates: true
       - run: npm ci
-      - run: node tools/configure.mjs
       - run: npx tauri icon web/logo.png
       - if: runner.os == 'Windows'
         run: |
@@ -52,12 +61,14 @@ jobs:
           "$tools/aapt2" dump permissions "$apk"
           "$tools/zipalign" -c -P 16 4 "$apk"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: runner.os == 'Windows'
         with:
-          name: ${{ runner.os }}
-          path: |
-            src-tauri/Cargo.lock
-            *-x64.msi
-            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
-            src-tauri/gen/android/app/build.gradle.kts
-            src-tauri/gen/android/app/src/main/AndroidManifest.xml
+          name: Windows-x64
+          path: '*-x64.msi'
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: Android-ARM64-unsigned
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*unsigned.apk
+          if-no-files-found: error
