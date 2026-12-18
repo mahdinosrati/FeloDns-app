@@ -1,0 +1,49 @@
+name: Build v3
+on:
+  push:
+    branches: [v3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: v3
+          cache-on-failure: true
+          cache-all-crates: true
+      - run: npm ci
+      - if: runner.os == 'Windows'
+        run: npx tauri build --no-bundle
+      - if: runner.os == 'Linux'
+        run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx tauri android init --ci
+          npx tauri android build --apk --target aarch64
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ runner.os }}
+          path: |
+            src-tauri/Cargo.lock
+            src-tauri/target/release/felodns.exe
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/app/build.gradle.kts
+            src-tauri/gen/android/app/src/main/AndroidManifest.xml

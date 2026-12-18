@@ -1,0 +1,12 @@
+{
+  "name": "FeloDns",
+  "id": "ir.felodns.client",
+  "panel": "https://dns.felodns.ir:37011",
+  "protocol": "hyperdns",
+  "dns": "37.221.93.182",
+  "backup": "1.1.1.1",
+  "site": "https://felodns.ir",
+  "telegram": "https://t.me/felodns",
+  "repo": "mahdinosrati/FeloDns-app",
+  "accent": "#2874ff"
+}

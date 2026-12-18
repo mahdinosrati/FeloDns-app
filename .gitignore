@@ -12,3 +12,14 @@ bin/
 *.msi
 *.wixpdb
 *.wixobj
+
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.apk
+*.jks
+*.keystore
+*.pem
+*.idsig
+
