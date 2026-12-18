@@ -1,3 +1,28 @@
+## FeloDns 3.0.0 • پیش‌انتشار
+
+[ویندوز x64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.0.0/FeloDns-3.0.0-x64.msi) · [اندروید ARM64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.0.0/FeloDns-3.0.0-arm64.apk) · [پنل ساخت اختصاصی](https://mahdinosrati.github.io/FeloDns-app/) · [راهنما و نمونه سرور](https://github.com/mahdinosrati/FeloDns-app/blob/v3/STUDIO.md) · [تلگرام](https://t.me/felodns)
+
+رابط فارسی و انگلیسی با دو تم، نمایش مصرف و انقضا، تست زندهٔ DNS و ثبت مجدد IP. دکمهٔ روشن‌کردن را بزنید و لینک اشتراک یا توکن و رمز ثبت را وارد کنید. نسخهٔ پایدار همچنان ۲.۱ است.
+
+**ویندوز** قبل از نصب، اتصال قبلی را قطع کنید و برنامه را کاملاً ببندید. نصب‌کننده نسخهٔ قبلی را ارتقا می‌دهد. نصب سرویس دسترسی مدیر می‌خواهد. رابط کاربری با دسترسی معمولی اجرا می‌شود. WebView2 و ‎.NET Framework 4.8 لازم است. فایل MSI امضای Authenticode ندارد.
+
+**اندروید** فایل مخصوص ARM64 است. مجوز VPN را برای انتقال DNS تأیید کنید. این برنامه تمام ترافیک شما را تونل نمی‌کند. استفادهٔ هم‌زمان با VPN دیگر و DNS خصوصی دستگاه می‌تواند باعث اختلال شود. بررسی IP در پس‌زمینه به محدودیت‌های گوشی بستگی دارد.
+
+## English
+
+Rust + Tauri client with a Windows resolver service and Android DNS-only VPN. Open Power and enter your subscription link or token and registration secret. Windows x64 requires WebView2, .NET Framework 4.8 and administrator consent for installation. Disconnect and exit v2 before installing. The unsigned MSI upgrades v2. Android 8+ ARM64 requires VPN consent.
+
+Builds passed on GitHub Actions. Windows UI startup and APK signature were checked. Live connect/disconnect on an installed v3 system and physical Android testing remain outstanding. Screenshots use sample data.
+
+[Windows dark](https://github.com/mahdinosrati/FeloDns-app/blob/v3/docs/images/Windows-Dark.png) · [Windows light](https://github.com/mahdinosrati/FeloDns-app/blob/v3/docs/images/Windows-Light.png) · [Android dark](https://github.com/mahdinosrati/FeloDns-app/blob/v3/docs/images/Android-Dark.png) · [Android light](https://github.com/mahdinosrati/FeloDns-app/blob/v3/docs/images/Android-Light.png)
+
+Android signing certificate SHA-256 `74122e94cfcbd6d68d9d4a85fbaca58af30bc8858c4694ced109a0848efc2036`
+
+
+![Windows](docs/images/Windows-Dark.png)
+
+---
+
 <div align="center">
 
 # FeloDns 2.1.0 for Windows
@@ -76,3 +101,4 @@ Get-FileHash .\FeloDns-Setup.msi -Algorithm SHA256
 ```
 
 [راهنمای انگلیسی و جزئیات ساخت](docs/English.md) · [مجوز فونت وزیر](OFL.txt)
+

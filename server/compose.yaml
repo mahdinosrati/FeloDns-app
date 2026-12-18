@@ -1,0 +1,27 @@
+services:
+  dns:
+    image: node:24-alpine
+    restart: unless-stopped
+    network_mode: host
+    working_dir: /app
+    user: "node"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    environment:
+      DNS_BIND: ${DNS_BIND:?Set the local IPv4 address}
+      DATA_DIR: /data
+    volumes:
+      - ./service.mjs:/app/service.mjs:ro
+      - ./data:/data
+    command: ["node", "service.mjs", "serve"]
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      DOMAIN: ${DOMAIN:?Set the panel domain}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+volumes:
+  caddy:
