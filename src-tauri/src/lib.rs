@@ -1,3 +1,4 @@
+mod update;
 use serde_json::{Value,json};
 use std::net::UdpSocket;
 use tauri::Manager;
@@ -55,8 +56,8 @@ async fn action(app:tauri::AppHandle,op:String,data:Value)->Result<Value,String>
  "ping"=>Ok(json!(tauri::async_runtime::spawn_blocking(ping).await.map_err(|_|"dns")??)),
  "start"|"stop"|"network"|"forget"=>device(&app,&op,data).await,
  "notify"=>{use tauri_plugin_notification::NotificationExt;app.notification().builder().title(cfg("name")).body(data.as_str().unwrap_or("")).show().map_err(|_|"notify")?;Ok(Value::Null)}
- "update"=>{let v:Value=client().get(format!("https://api.github.com/repos/{}/releases/latest",cfg("repo"))).send().await.map_err(|_|"offline")?.error_for_status().map_err(|_|"update")?.json().await.map_err(|_|"update")?;Ok(v["tag_name"].clone())}
- "site"|"telegram"|"release"=>{use tauri_plugin_opener::OpenerExt;let url=if op=="release"{format!("https://github.com/{}/releases/latest",cfg("repo"))}else{cfg(&op)};app.opener().open_url(url,None::<&str>).map_err(|_|"open")?;Ok(Value::Null)}
+ "update"|"release"=>update::check(&app,op=="release").await,
+ "site"|"telegram"=>{use tauri_plugin_opener::OpenerExt;let url=if op=="release"{format!("https://github.com/{}/releases/latest",cfg("repo"))}else{cfg(&op)};app.opener().open_url(url,None::<&str>).map_err(|_|"open")?;Ok(Value::Null)}
  _=>Err("invalid".into())}
 }
 #[cfg_attr(mobile,tauri::mobile_entry_point)]
@@ -66,3 +67,4 @@ pub fn run(){
  #[cfg(target_os="android")]let b=b.plugin(tauri::plugin::Builder::<tauri::Wry,()>::new("dnsbridge").setup(|app,api|{app.manage(api.register_android_plugin("ir.felodns.nativebridge","DnsPlugin")?);Ok(())}).build());
  b.plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init()).invoke_handler(tauri::generate_handler![action]).run(tauri::generate_context!()).unwrap()
 }
+
