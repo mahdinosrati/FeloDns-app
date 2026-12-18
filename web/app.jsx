@@ -1,3 +1,4 @@
+import {expiryLabel} from './expiry.mjs'
 import React,{useEffect,useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {invoke} from '@tauri-apps/api/core'
@@ -125,7 +126,7 @@ function App(){
  const theme=p.theme||'dark',light=theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  function option(k,v){p[k]=v;save('options',p);redraw()}
  async function check(manual){
- try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.0.0','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
+ try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.0.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
  if(preview&&location.search.includes('light'))option('theme','light')
@@ -141,7 +142,7 @@ function App(){
  const link=k=>native?api(k):window.open(b[k],'_blank','noopener')
  const status=s.on?L('متصل هستید','Connected'):s.busy?L('در حال اتصال','Connecting'):s.wanted?L('تلاش مجدد','Reconnecting'):L('اتصال قطع است','Disconnected')
  return <main className={light?'light':''} style={{'--blue':b.accent}} dir={en?'ltr':'rtl'}>
- <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.0</small><span className="grow" data-tauri-drag-region/>
+ <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.0.1</small><span className="grow" data-tauri-drag-region/>
  <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
  <button className="phone" onClick={()=>page('settings')}><UserRound/></button>
  <button className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
@@ -153,7 +154,7 @@ function App(){
  {s.error&&<small>{s.error}</small>}
  </div><div className="addresses" dir="ltr"><button onClick={()=>copy(b.dns)}><Copy/> DNS <b>{b.dns}</b></button>{a.ip&&<button onClick={()=>copy(a.ip)}><Copy/> IP <b>{a.ip}</b></button>}</div></div>
  <div className="card"><div className="ping"><div className="row"><span><Activity/>{L('پینگ زنده','Live ping')}</span><b dir="ltr">{s.pings.at(-1)?.toFixed(0)||'—'} ms</b></div><Chart values={s.pings}/></div>
- <div className="quota"><div className="row"><span><Layers/>{L('حجم باقی‌مانده','Data left')}</span><b dir="ltr">{s.account?q.left+' / '+q.total:'—'}</b></div><div className="bar"><div style={{width:(q.pct??0)+'%'}}/></div><div className="row small"><span>{L('مصرف','Used')} {q.used}</span>{q.pct!=null?q.pct+'%':'—'}</div><div className="row"><span><CalendarDays/>{L('انقضای اشتراک','Expires')}</span>{!s.account?'—':q.days==null?L('نامحدود','Unlimited'):q.days+L(' روز',' days')}</div></div></div>
+ <div className="quota"><div className="row"><span><Layers/>{L('حجم باقی‌مانده','Data left')}</span><b dir="ltr">{s.account?q.left+' / '+q.total:'—'}</b></div><div className="bar"><div style={{width:(q.pct??0)+'%'}}/></div><div className="row small"><span>{L('مصرف','Used')} {q.used}</span>{q.pct!=null?q.pct+'%':'—'}</div><div className="row"><span><CalendarDays/>{L('انقضای اشتراک','Expires')}</span>{!s.account?'—':<bdi>{expiryLabel(a.expires_at,en)}</bdi>}</div></div></div>
  </section>:<article><button onClick={()=>page('home')}><ArrowLeft/>{L('خانه','Home')}</button>
  {tab==='login'?<form onSubmit={async e=>{e.preventDefault();const f=new FormData(e.target);await connect(Object.fromEntries(f));if(s.on)page('home')}}>
  <h2>{L('ورود به حساب','Sign in')}</h2><input name="token" dir="ltr" required placeholder={L('لینک اشتراک یا توکن','Token or subscription URL')}/><div className="field"><input name="secret" dir="ltr" required type={visible?'text':'password'} placeholder={L('رمز ثبت','Registration secret')}/><button type="button" onClick={()=>show(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div><small>{L('اطلاعات ورود به‌صورت رمزگذاری‌شده روی دستگاه ذخیره می‌شود.','Credentials are encrypted on this device.')}</small><button className="primary" disabled={s.busy}>{L('ورود و اتصال','Sign in and connect')}</button>{s.error}</form>:tab==='history'?<><h2>{L('تاریخچه هفت روز اخیر','Last seven days')}</h2><div className="row">{L('تاریخ','Date')}<span>{L('زمان استفاده','Duration')}</span>{L('میانگین پینگ','Average ping')}</div>{Object.entries(s.log).sort().reverse().map(([day,r])=><div key={day} className="row">{day}<b>{timer(r.seconds)}</b>{Math.round(r.sum/r.count)} ms</div>)}</>:<>

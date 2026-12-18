@@ -6,7 +6,7 @@ pub async fn check(app:&tauri::AppHandle,open:bool)->Result<Value,String>{
  let tag=v["tag_name"].as_str().ok_or("update")?;
  let ver=tag.trim_start_matches('v');
  let parts=ver.split('.').map(str::parse::<u32>).collect::<Result<Vec<_>,_>>().map_err(|_|"version")?;
- if parts.len()!=3||parts.as_slice()<=[3,0,0].as_slice(){return Ok(json!("3.0.0"))}
+ if parts.len()!=3||parts.as_slice()<=[3,0,1].as_slice(){return Ok(json!("3.0.1"))}
  #[cfg(windows)]{
  let name=cfg("name");
  let names=[format!("{name}-Setup.msi"),format!("{name}-{ver}-x64.msi")];
