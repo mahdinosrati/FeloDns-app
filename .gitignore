@@ -27,3 +27,4 @@ src-tauri/gen/
 server/data/
 *.p12
 *.dpapi
+!web/public/ipv4.bin
