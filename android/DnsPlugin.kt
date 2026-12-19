@@ -53,6 +53,13 @@ class DnsPlugin(private val host:Activity):Plugin(host) {
     "status"->{
      val data=args.getJSONObject("data")
      host.getSharedPreferences("private",0).edit().putLong("expires",data.optLong("expires")).putBoolean("en",data.optBoolean("en")).putLong("last",System.currentTimeMillis()).apply()
+     if(data.optBoolean("notify")&&android.os.Build.VERSION.SDK_INT>=33&&host.checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+      val p=host.getSharedPreferences("private",0)
+      if(!p.getBoolean("askedNotify",false)){
+       p.edit().putBoolean("askedNotify",true).apply()
+       host.runOnUiThread{host.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),321)}
+      }
+     }
      if(Resolver.running)host.startService(intent.putExtra("refresh",true))
      invoke.resolve(JSObject())
     }
@@ -101,7 +108,8 @@ class Resolver:VpnService(){
   alternate=prefs.getBoolean("alternate",false)
   getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("dns","DNS",NotificationManager.IMPORTANCE_LOW))
   foreground()
-  if(tun!=null||pending)return START_NOT_STICKY
+  if(tun!=null)return START_NOT_STICKY
+  if(pending){if(i?.getBooleanExtra("manual",false)==true)establishTunnel();return START_NOT_STICKY}
   if(i?.getBooleanExtra("refresh",false)==true){stopSelf();return START_NOT_STICKY}
   if(!prefs.contains("auth")){stopSelf();return START_NOT_STICKY}
   val manual=i?.getBooleanExtra("manual",false)==true
@@ -123,6 +131,7 @@ class Resolver:VpnService(){
   return START_NOT_STICKY
  }
  private fun establishTunnel(){
+  if(tun!=null||renewal.isShutdown)return
   try{
    val fd=Builder().setSession("@NAME@").setMtu(1500).addAddress("10.111.0.1",32).addDnsServer("10.111.0.2").addRoute("10.111.0.2",32).allowFamily(android.system.OsConstants.AF_INET6).setBlocking(true).establish()?:error("vpn")
    tun=fd

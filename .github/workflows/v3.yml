@@ -32,6 +32,8 @@ jobs:
         run: cp tools/brand.example.json brand.json
       - if: github.event_name == 'workflow_dispatch'
         run: node tools/studio-input.mjs
+      - run: node tools/network.test.mjs
+      - run: node tools/expiry.test.mjs
       - run: node tools/brand.test.mjs
       - run: node tools/configure.mjs
       - uses: actions/setup-java@v4
