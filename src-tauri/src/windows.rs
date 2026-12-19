@@ -31,19 +31,28 @@ pub fn native(app:&tauri::AppHandle,op:&str,data:Value)->Result<Value,String>{
  "load"=>return serde_json::from_slice(&protect(std::fs::read(path).map_err(|_|"login")?,false)?).map_err(|_|"vault".into()),
  "forget"=>{if path.exists(){std::fs::remove_file(path).map_err(|_|"vault")?;}}
  "stop"=>{if let Some(mut f)=pipe.take(){rpc(&mut f,&[2]).map_err(|_|"restore")?}}
+ "startup"=>{
+  use winreg::{RegKey,enums::HKEY_CURRENT_USER};
+  let (key,_)=RegKey::predef(HKEY_CURRENT_USER).create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run").map_err(|_|"service")?;
+  let name=cfg("name");
+  if data.as_bool()==Some(true){
+   let exe=std::env::current_exe().map_err(|_|"service")?;
+   key.set_value(&name,&format!("\"{}\"",exe.display())).map_err(|_|"service")?;
+  }else if let Err(e)=key.delete_value(&name){if e.kind()!=std::io::ErrorKind::NotFound{return Err("service".into())}}
+ }
  "network"|"start"=>{
  let sock=UdpSocket::bind("0.0.0.0:0").map_err(|_|"offline")?;
  sock.connect(format!("{}:53",cfg("dns"))).map_err(|_|"offline")?;
  let addr=sock.local_addr().map_err(|_|"offline")?.ip();
  let list=ipconfig::get_adapters().map_err(|_|"offline")?;
  let names:Vec<_>=list.iter().filter(|a|a.gateways().iter().any(|g|g.is_ipv4())).map(|a|a.friendly_name()).collect();
- let target=data.as_str().unwrap_or("");
+ let target=data.as_str().or(data["adapter"].as_str()).unwrap_or("");
  let a=list.iter().find(|a|if target.is_empty(){a.ip_addresses().contains(&addr)}else{a.friendly_name()==target}).ok_or("offline")?;
  if op=="network"{return Ok(json!({"route":format!("{}-{}",a.adapter_name(),addr),"names":names,"active":pipe.is_some()}))}
  let id=uuid::Uuid::parse_str(a.adapter_name().trim_matches(&['{','}'][..])).map_err(|_|"offline")?;
  if let Some(mut f)=pipe.take(){rpc(&mut f,&[2]).map_err(|_|"restore")?}
  let mut f=OpenOptions::new().access_mode(0x0012019B).custom_flags(0x00100000|0x00010000).open(format!(r"\\.\pipe\{}.Resolver.v1",cfg("name"))).map_err(|_|"service")?;
- let mut cmd=vec![1];cmd.extend(id.to_bytes_le());rpc(&mut f,&cmd).map_err(|_|"service")?;*pipe=Some(f);
+ let mut cmd=vec![if data["alternate"]==true{3u8}else{1u8}];cmd.extend(id.to_bytes_le());rpc(&mut f,&cmd).map_err(|_|"service")?;*pipe=Some(f);
  }
  _=>return Err("invalid".into())
  }Ok(Value::Null)

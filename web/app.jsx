@@ -164,7 +164,7 @@ function App(){
  const theme=p.theme||'dark',light=theme==='light'||theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches
  function option(k,v){p[k]=v;save('options',p);redraw()}
  async function check(manual){
- try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.1.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
+ try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.2.0','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
  if(preview)option('theme',location.search.includes('light')?'light':'dark')
@@ -181,7 +181,7 @@ function App(){
  const link=k=>native?api(k):window.open(b[k],'_blank','noopener')
  const status=s.on?L('متصل هستید','Connected'):s.busy?L('در حال اتصال','Connecting'):s.wanted?L('تلاش مجدد','Reconnecting'):L('اتصال قطع است','Disconnected')
  return <main lang={en?"en":"fa"} className={light?'light':'dark'} style={{'--accent':b.accent}} dir={en?'ltr':'rtl'}>
- <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.1.1</small><span className="grow" data-tauri-drag-region/>
+ <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.2.0</small><span className="grow" data-tauri-drag-region/>
  <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button aria-label={L("تغییر تم","Toggle theme")} onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
  <button aria-label={L("انتقال به سینی سیستم","Hide to tray")} className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button aria-label={L("بستن","Close")} className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
  {tab==='home'?<section>

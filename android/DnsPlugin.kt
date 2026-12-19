@@ -43,10 +43,23 @@ class DnsPlugin(private val host:Activity):Plugin(host) {
     "save"->vault(args.getJSONObject("data").toString(),invoke)
     "load"->vault(null,invoke)
     "forget"->{host.getSharedPreferences("private",0).edit().clear().commit();invoke.resolve(JSObject())}
+    "vpnSettings"->{host.startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS));invoke.resolve(JSObject())}
+    "widget"->{
+     val p=host.getSharedPreferences("private",0)
+     val tap=p.getLong("toggle",0)
+     if(tap!=0L)p.edit().remove("toggle").commit()
+     invoke.resolve(JSObject().apply{put("toggle",System.currentTimeMillis()-tap in 0L..30000L)})
+    }
+    "status"->{
+     val data=args.getJSONObject("data")
+     host.getSharedPreferences("private",0).edit().putLong("expires",data.optLong("expires")).putBoolean("en",data.optBoolean("en")).putLong("last",System.currentTimeMillis()).apply()
+     if(Resolver.running)host.startService(intent.putExtra("refresh",true))
+     invoke.resolve(JSObject())
+    }
     "network"->{
      val cm=host.getSystemService(ConnectivityManager::class.java)
      val route=cm.allNetworks.firstOrNull{cm.getNetworkCapabilities(it)?.let{c->c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)&&c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)}==true}
-     invoke.resolve(JSObject().apply{put("route",route?.toString()?:"");put("active",Resolver.running)})
+     invoke.resolve(JSObject().apply{put("route",route?.toString()?:"");put("active",Resolver.running);put("alternate",Resolver.alternate)})
     }
     "start"->{
      val prompt=VpnService.prepare(host)
@@ -57,26 +70,65 @@ class DnsPlugin(private val host:Activity):Plugin(host) {
    }
   }catch(e:Exception){invoke.reject("vpn")}
  }
- private fun launch(i:Invoke){host.startForegroundService(intent);i.resolve(JSObject())}
+ private fun launch(i:Invoke){
+  val alt=i.getArgs().optJSONObject("data")?.optBoolean("alternate")?:false
+  host.getSharedPreferences("private",0).edit().putBoolean("alternate",alt).putLong("last",System.currentTimeMillis()).apply()
+  host.startForegroundService(intent.putExtra("manual",true))
+  i.resolve(JSObject())
+ }
  @ActivityCallback fun approved(invoke:Invoke,result:ActivityResult){
   if(result.resultCode==Activity.RESULT_OK)launch(invoke) else invoke.reject("vpn")
  }
 }
 
 class Resolver:VpnService(){
- companion object{@Volatile var running=false}
+ companion object{@Volatile var running=false;@Volatile var alternate=false}
+ private val renewal=java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+ private val prefs by lazy{getSharedPreferences("private",0)}
+ private var pending=false
+ private fun foreground(){
+  val days=(prefs.getLong("expires",0)-System.currentTimeMillis()/1000)/86400
+  val ttl=if(prefs.getLong("expires",0)>0) " · "+maxOf(days,0)+(if(prefs.getBoolean("en",false))" days left" else " روز مانده") else ""
+  val server=if(alternate)"@BACKUP@" else "@DNS@"
+  val open=packageManager.getLaunchIntentForPackage(packageName)
+  val notification=Notification.Builder(this,"dns").setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("@NAME@").setContentText("DNS • "+server+ttl).setOngoing(true)
+  if(open!=null)notification.setContentIntent(PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE))
+  startForeground(23,notification.build())
+ }
  private var tun:ParcelFileDescriptor?=null
  private val workers=java.util.concurrent.ThreadPoolExecutor(4,4,0L,java.util.concurrent.TimeUnit.SECONDS,java.util.concurrent.ArrayBlockingQueue<Runnable>(64),java.util.concurrent.ThreadPoolExecutor.DiscardPolicy())
  override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int{
-  if(tun!=null)return START_NOT_STICKY
+  alternate=prefs.getBoolean("alternate",false)
   getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("dns","DNS",NotificationManager.IMPORTANCE_LOW))
-  startForeground(23,Notification.Builder(this,"dns").setSmallIcon(android.R.drawable.ic_lock_lock).setContentTitle("@NAME@").setContentText("DNS • @DNS@").setOngoing(true).build())
+  foreground()
+  if(tun!=null||pending)return START_NOT_STICKY
+  if(i?.getBooleanExtra("refresh",false)==true){stopSelf();return START_NOT_STICKY}
+  if(!prefs.contains("auth")){stopSelf();return START_NOT_STICKY}
+  val manual=i?.getBooleanExtra("manual",false)==true
+  pending=true
+  if(manual)establishTunnel()
+  renewal.scheduleWithFixedDelay({
+   try{
+    if(!running||System.currentTimeMillis()-prefs.getLong("last",0)>185000){
+     if(!renewBackground(this))stopSelf()
+     else{
+      prefs.edit().putLong("last",System.currentTimeMillis()).apply()
+      android.os.Handler(mainLooper).post{
+       if(!renewal.isShutdown){if(tun==null)establishTunnel();foreground()}
+      }
+     }
+    }
+   }catch(_:Exception){if(System.currentTimeMillis()-prefs.getLong("last",0)>360000&&running)stopSelf()}
+  },if(manual)60L else 0L,30L,java.util.concurrent.TimeUnit.SECONDS)
+  return START_NOT_STICKY
+ }
+ private fun establishTunnel(){
   try{
    val fd=Builder().setSession("@NAME@").setMtu(1500).addAddress("10.111.0.1",32).addDnsServer("10.111.0.2").addRoute("10.111.0.2",32).allowFamily(android.system.OsConstants.AF_INET6).setBlocking(true).establish()?:error("vpn")
    tun=fd
    val src=FileInputStream(fd.fileDescriptor)
    val dst=FileOutputStream(fd.fileDescriptor)
-   running=true
+   running=true;QuickWidget.refresh(this)
    Thread{
     val buf=ByteArray(2048)
     try{
@@ -87,13 +139,12 @@ class Resolver:VpnService(){
       val p=buf.copyOf(n)
       workers.execute{forward(p,dst)}
      }
-    }catch(_:IOException){}finally{stopSelf(id)}
+    }catch(_:IOException){}finally{stopSelf()}
    }.start()
   }catch(_:Exception){stopSelf()}
-  return START_NOT_STICKY
  }
  private fun forward(p:ByteArray,out:FileOutputStream){
-  for(server in listOf("@DNS@","@BACKUP@")){
+  for(server in (if(alternate)listOf("@BACKUP@","@DNS@") else listOf("@DNS@","@BACKUP@"))){
    try{
     DatagramSocket().use{s->
      check(protect(s));s.soTimeout=2400;s.connect(InetAddress.getByName(server),53)
@@ -115,5 +166,5 @@ class Resolver:VpnService(){
   }
  }
  override fun onRevoke(){stopSelf()}
- override fun onDestroy(){running=false;tun?.close();workers.shutdownNow();super.onDestroy()}
+ override fun onDestroy(){running=false;renewal.shutdownNow();QuickWidget.refresh(this);tun?.close();workers.shutdownNow();super.onDestroy()}
 }

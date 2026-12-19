@@ -76,7 +76,7 @@ sealed class DnsService : ServiceBase {
             key.Flush();
         }
     }
-    static void Apply(Guid id){
+    static void Apply(Guid id,bool alternate){
         var adapter=Adapter(id);
         if(adapter.OperationalStatus!=OperationalStatus.Up||adapter.NetworkInterfaceType==NetworkInterfaceType.Loopback||
             !adapter.Supports(NetworkInterfaceComponent.IPv4)||
@@ -89,7 +89,8 @@ sealed class DnsService : ServiceBase {
                 key.Flush();
             }
         }
-        if(!Read(id).SequenceEqual(Fixed))Write(id,Fixed);
+        var order=alternate?Fixed.Reverse().ToArray():Fixed;
+        if(!Read(id).SequenceEqual(order))Write(id,order);
     }
     [DllImport("kernel32.dll",SetLastError=true)]
     static extern bool GetNamedPipeClientProcessId(SafePipeHandle pipe,out uint id);
@@ -129,10 +130,10 @@ sealed class DnsService : ServiceBase {
             if(op[0]==2){
                 Restore();pipe.WriteByte(1);return;
             }
-            if(op[0]!=1)return;
+            if(op[0]!=1 && op[0]!=3)return;
             var id=new byte[16];
             if(!Receive(pipe,id,3000))return;
-            Apply(new Guid(id));
+            Apply(new Guid(id),op[0]==3);
             active=true;
             pipe.WriteByte(1);
         }

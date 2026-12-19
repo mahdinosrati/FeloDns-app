@@ -1,4 +1,5 @@
 mod update;
+mod diagnostic;
 use serde_json::{Value,json};
 use std::net::UdpSocket;
 use tauri::Manager;
@@ -32,12 +33,12 @@ async fn session(d:&Value)->Result<Value,String>{
  if !hyper{if !j["name"].is_string()||!j["ip"].is_string(){return Err("panel".into())}return Ok(j)}
  let ip=j["bound_ip"].as_str().or(j["detected_ip"].as_str()).ok_or("panel")?;
  let h=http.get(format!("{host}/sub/{token}")).send().await.map_err(|_|"offline")?.text().await.map_err(|_|"offline")?;
- Ok(json!({"ip":ip,"name":extract(&h,r#"class="value-lg">([^<]+)"#),"traffic":extract(&h,r#"id="traffic-display">([^<]+)"#),"left":extract(&h,r#"id="traffic-remaining"[^>]*>([^<]+)"#),"percent":extract(&h,r#"id="traffic-fill"[^>]*width:\s*([0-9.]+)%"#).parse::<f64>().ok(),"expires_at":extract(&h,r#"data-expires="([0-9]+)"#).parse::<u64>().ok()}))
+ Ok(json!({"country":j["country_code"],"ip":ip,"name":extract(&h,r#"class="value-lg">([^<]+)"#),"traffic":extract(&h,r#"id="traffic-display">([^<]+)"#),"left":extract(&h,r#"id="traffic-remaining"[^>]*>([^<]+)"#),"percent":extract(&h,r#"id="traffic-fill"[^>]*width:\s*([0-9.]+)%"#).parse::<f64>().ok(),"expires_at":extract(&h,r#"data-expires="([0-9]+)"#).parse::<u64>().ok()}))
 }
-fn ping()->Result<u128,String>{
+fn ping(alternate:bool)->Result<u128,String>{
  let s=UdpSocket::bind("0.0.0.0:0").map_err(|_|"offline")?;
  s.set_read_timeout(Some(std::time::Duration::from_secs(3))).map_err(|_|"offline")?;
- s.connect(format!("{}:53",cfg("dns"))).map_err(|_|"offline")?;
+ s.connect(format!("{}:53",cfg(if alternate{"backup"}else{"dns"}))).map_err(|_|"offline")?;
  let mut q=*b"\0\0\x01\0\0\x01\0\0\0\0\0\0\x07example\x03com\0\0\x01\0\x01";
  q[..2].copy_from_slice(&uuid::Uuid::new_v4().as_bytes()[..2]);
  let t=std::time::Instant::now();s.send(&q).map_err(|_|"dns")?;
@@ -53,8 +54,9 @@ async fn action(app:tauri::AppHandle,op:String,data:Value)->Result<Value,String>
  let result=session(&d).await?;
  if op=="login"{device(&app,"save",d).await?;}Ok(result)
  }
- "ping"=>Ok(json!(tauri::async_runtime::spawn_blocking(ping).await.map_err(|_|"dns")??)),
- "start"|"stop"|"network"|"forget"=>device(&app,&op,data).await,
+ "ping"=>Ok(json!(tauri::async_runtime::spawn_blocking(move||ping(data==true)).await.map_err(|_|"dns")??)),
+ "leak"=>tauri::async_runtime::spawn_blocking(move||diagnostic::check(data==true)).await.map_err(|_|"dns")?,
+ "startup"|"widget"|"vpnSettings"|"status"|"start"|"stop"|"network"|"forget"=>device(&app,&op,data).await,
  "notify"=>{use tauri_plugin_notification::NotificationExt;app.notification().builder().title(cfg("name")).body(data.as_str().unwrap_or("")).show().map_err(|_|"notify")?;Ok(Value::Null)}
  "update"|"release"=>update::check(&app,op=="release").await,
  "site"|"telegram"=>{use tauri_plugin_opener::OpenerExt;let url=if op=="release"{format!("https://github.com/{}/releases/latest",cfg("repo"))}else{cfg(&op)};app.opener().open_url(url,None::<&str>).map_err(|_|"open")?;Ok(Value::Null)}

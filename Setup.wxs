@@ -23,7 +23,7 @@
             <File Id="ClientExe" Source="FeloDns.exe" KeyPath="yes">
               <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="FeloDns" WorkingDirectory="ApplicationFolder" Advertise="yes" Icon="AppIcon.ico"/>
             </File>
-            <File Id="FontLicense" Source="OFL.txt"/>
+            <File Id="FontLicense" Source="web/public/Dastkhat-OFL.txt"/>
           </Component>
           <Component Id="Resolver" Guid="AE88FD7F-77E6-4770-A00D-DBFBD7250D5F" Win64="yes">
             <File Id="ResolverExe" Source="FeloDnsResolver.exe" KeyPath="yes"/>
