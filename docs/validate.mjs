@@ -27,7 +27,7 @@ export function validate(b,{custom=false}={}){
  for(const k of ['panel','site'])check(endpoint(b[k]),k)
  for(const k of ['dns','backup'])check(ipv4(b[k]),k)
  check(b.telegram===''||/^https:\/\/t\.me\/[A-Za-z0-9_]+$/.test(b.telegram),'telegram')
- check(/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\/[a-z0-9_.-]{1,100}$/i.test(b.repo)&&!['.','..'].includes(b.repo.split('/')[1]),'repo')
+ check(b.repo===''||/^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\/[a-z0-9_.-]{1,100}$/i.test(b.repo)&&!['.','..'].includes(b.repo.split('/')[1]),'repo')
  const stock=b.id==='ir.felodns.client'&&b.name==='FeloDns'&&b.repo.toLowerCase()==='mahdinosrati/felodns-app'
  if(custom||!stock){
   check(b.name.toLowerCase()!=='felodns','name')

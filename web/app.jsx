@@ -203,6 +203,7 @@ function App(){
   if(mobile&&s.on&&['en','notify'].includes(k))api('status',{expires:a.expires_at||0,en:!!p.en,notify:p.notify!==false}).catch(()=>{})
  }
  async function check(manual){
+ if(!b.repo)return
  try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.2.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
@@ -282,7 +283,7 @@ function App(){
  }}/></label>}
  {!mobile&&<div className="row">{L('شبکه','Network')}<select disabled={s.wanted} value={p.adapter||''} onChange={e=>option('adapter',e.target.value)}><option value="">{L('خودکار','Automatic')}</option>{s.list.map(v=><option key={v}>{v}</option>)}</select></div>}
  {[['retry',L('اتصال مجدد خودکار','Reconnect'),true],['auto',L('اتصال هنگام اجرا','Connect on launch'),false],['notify',L('اعلان‌ها','Notifications'),true]].map(([k,label,d])=><label className="row" key={k}>{label}<input type="checkbox" disabled={k==='auto'&&p.startup} checked={p[k]??d} onChange={e=>option(k,e.target.checked)}/></label>)}
- <div className="row"><button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button>{b.telegram&&<button onClick={()=>link('telegram')}><Send/>Telegram</button>}<button onClick={()=>link('site')}><Globe/>{L('وب‌سایت','Website')}</button></div>
+ <div className="row">{b.repo&&<button onClick={()=>s.version?api('release').catch(()=>notice(L('خطای دریافت','Update failed'))):check(true)}><RefreshCw/>{s.version||L('بررسی به‌روزرسانی','Check updates')}</button>}{b.telegram&&<button onClick={()=>link('telegram')}><Send/>Telegram</button>}<button onClick={()=>link('site')}><Globe/>{L('وب‌سایت','Website')}</button></div>
  <div className="row"><button onClick={()=>copy(b.backup)}><Copy/>{b.backup}</button>{store.saved?<button disabled={s.busy} onClick={async()=>{await stop();await api('forget');delete store.saved;delete store.history;s.log={};s.account=null;page('home')}}><LogOut/>{L('خروج از حساب','Sign out')}</button>:<button onClick={()=>page('login')}>{L('ورود','Sign in')}</button>}</div>
  </>}</article>}
  <footer dir="ltr"><button className="desktop" aria-label={L("وب‌سایت","Website")} onClick={()=>link('site')}><Globe/></button>{b.telegram&&<button className="desktop" aria-label="Telegram" onClick={()=>link('telegram')}><Send/></button>}<span className="grow desktop"/>

@@ -2,6 +2,7 @@ use super::*;
 use sha2::{Sha256,Digest};
 pub async fn check(app:&tauri::AppHandle,open:bool)->Result<Value,String>{
  let repo=cfg("repo");
+ if repo.is_empty(){return Err("disabled".into())}
  let v:Value=client().get(format!("https://api.github.com/repos/{repo}/releases/latest")).send().await.map_err(|_|"offline")?.error_for_status().map_err(|_|"update")?.json().await.map_err(|_|"update")?;
  let tag=v["tag_name"].as_str().ok_or("update")?;
  let ver=tag.trim_start_matches('v');

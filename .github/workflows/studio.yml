@@ -1,0 +1,101 @@
+name: FeloDns Studio
+run-name: ${{ github.event.issue.title || 'Studio · test build' }}
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: studio-${{ github.event.issue.user.id || github.actor_id }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.repository == 'mahdinosrati/FeloDns-app' && (github.event_name == 'workflow_dispatch' || (startsWith(github.event.issue.title, 'FeloDns Studio · ') && github.event.issue.user.type == 'User'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      package: ${{ steps.config.outputs.package }}
+      name: ${{ steps.config.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: config
+        run: node tools/public-profile.mjs check
+  clients:
+    needs: prepare
+    uses: ./.github/workflows/v3.yml
+    with:
+      studio: true
+  sign:
+    needs: [prepare, clients]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/studio-sign.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Android-ARM64-unsigned
+          path: unsigned
+      - name: Verify the Android application ID
+        env:
+          APP_ID: ${{ needs.prepare.outputs.package }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find unsigned -type f -name '*unsigned.apk')
+          test "${#apks[@]}" -eq 1
+          cp "${apks[0]}" input.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/aapt2" dump badging input.apk > badging.txt
+          grep -F "package: name='$APP_ID'" badging.txt
+          echo "SIGNER=$tools/apksigner" >> "$GITHUB_ENV"
+          mkdir signed
+          python3 -m venv .venv
+          .venv/bin/pip install --only-binary=:all: 'cryptography>=45,<47'
+      - name: Sign this publisher's project and verify the APK
+        env:
+          PUBLISHER_ID: ${{ github.event.issue.user.id || github.actor_id }}
+          APP_ID: ${{ needs.prepare.outputs.package }}
+          APP_NAME: ${{ needs.prepare.outputs.name }}
+          STUDIO_ROOT: ${{ secrets.STUDIO_ANDROID_ROOT }}
+        run: .venv/bin/python tools/studio-sign.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-ARM64-signed
+          path: signed/*.apk
+          if-no-files-found: error
+          retention-days: 7
+  result:
+    if: always() && github.event_name == 'issues' && needs.prepare.result == 'success'
+    needs: [prepare, clients, sign]
+    permissions:
+      actions: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Attach the download links to the request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "### [FeloDns Studio · Build $GITHUB_RUN_ID]($link)" > result.md
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" > artifacts.json
+          for name in Windows-x64 Android-ARM64-signed; do
+            id=$(jq -r --arg name "$name" '.artifacts[] | select(.name==$name and .expired==false) | .id' artifacts.json | head -1)
+            if [[ "$id" =~ ^[0-9]+$ ]]; then
+              echo "- [$name · ZIP]($link/artifacts/$id)" >> result.md
+            else
+              echo "- $name · Build failed" >> result.md
+            fi
+          done
+          echo 'برای دانلود وارد گیت‌هاب شوید. فایل‌ها را تا هفت روز دریافت کنید. خروجی ویندوز امضا نشده است.' >> result.md
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file result.md
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY"

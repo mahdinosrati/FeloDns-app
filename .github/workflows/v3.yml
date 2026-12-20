@@ -3,6 +3,11 @@ on:
   push:
     branches: [main, v3]
     paths-ignore: ['docs/images/**', 'docs/index.html', 'docs/studio.*', 'docs/logo.png', 'server/**', '**/*.md']
+  workflow_call:
+    inputs:
+      studio:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       profile:
@@ -17,6 +22,7 @@ permissions:
   contents: read
 jobs:
   build:
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +30,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,6 +40,8 @@ jobs:
         run: cp tools/brand.example.json brand.json
       - if: github.event_name == 'workflow_dispatch'
         run: node tools/studio-input.mjs
+      - if: inputs.studio
+        run: node tools/public-profile.mjs write
       - run: node tools/network.test.mjs
       - run: node tools/expiry.test.mjs
       - run: node tools/brand.test.mjs
@@ -42,6 +52,7 @@ jobs:
           java-version: 17
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        if: ${{ !inputs.studio }}
         with:
           workspaces: src-tauri
           shared-key: v3
@@ -72,6 +83,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           name: Windows-x64
+          retention-days: ${{ inputs.studio && 7 || 30 }}
           path: |
             *-x64.msi
             *-Setup-x64.exe
@@ -80,5 +92,6 @@ jobs:
         if: runner.os == 'Linux'
         with:
           name: Android-ARM64-unsigned
+          retention-days: ${{ inputs.studio && 1 || 30 }}
           path: src-tauri/gen/android/app/build/outputs/apk/**/*unsigned.apk
           if-no-files-found: error
