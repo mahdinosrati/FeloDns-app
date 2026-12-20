@@ -2,19 +2,25 @@
 
 <img src="web/logo.png" width="80" alt="فلو">
 
-# FeloDns 3.2.0
+# FeloDns · Windows 3.2.1 · Android 3.2.0
 
 **نسخهٔ پایدار برای ویندوز و اندروید**
 
-[دانلود ویندوز x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-x64.msi)　|　[دانلود اندروید ARM64 · APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
+[نصب ویندوز · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)　|　[دانلود اندروید ARM64 · APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
 
-[English guide](docs/English.md) · [هش فایل‌ها](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [یادداشت انتشار](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.0) · [وب‌سایت](https://felodns.ir) · [تلگرام](https://t.me/felodns)
+[English guide](docs/English.md) · [هش اندروید](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [هش ویندوز](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [یادداشت انتشار](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [وب‌سایت](https://felodns.ir) · [تلگرام](https://t.me/felodns)
 
 </div>
 
 <div dir="rtl">
 
 فلو آدرس IP عمومی شما را در پنل اشتراک ثبت می‌کند و زمان پاسخ DNS، حجم باقی‌مانده و مهلت اشتراک را نشان می‌دهد. رابط نسخهٔ ۳.۲.۰ با تم تیره و زبان فارسی باز می‌شود. از نوار بالا می‌توانید تم و زبان را تغییر دهید.
+
+## نسخهٔ ۳.۲.۱ ویندوز
+
+[نصب‌کنندهٔ فارسی و انگلیسی EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) برای نصب، ارتقا و ترمیم است. فقط یکی از دو فایل EXE یا MSI را اجرا کنید. هر دو میان‌بر دسکتاپ و منوی Start را می‌سازند. قبل از ارتقا اتصال را قطع کنید و برنامه را از کنار ساعت ببندید.
+
+![نصب‌کنندهٔ ویندوز](docs/images/Setup-FA.png)
 
 ## تغییرات نسخهٔ ۳.۲.۰
 
@@ -34,11 +40,11 @@
 
 ## ویندوز
 
-- [نصب‌کنندهٔ ۶۴ بیتی](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-x64.msi) به WebView2 و ‎.NET Framework 4.8 یا جدیدتر نیاز دارد. فایل MSI امضای دیجیتال ویندوز ندارد و ممکن است SmartScreen هشدار بدهد. برای بررسی فایل، هش آن را با [فهرست SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) مقایسه کنید.
+- [نصب‌کنندهٔ ۶۴ بیتی](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi) به WebView2 و ‎.NET Framework 4.8 یا جدیدتر نیاز دارد. فایل‌های EXE و MSI امضای دیجیتال ویندوز ندارند و ممکن است SmartScreen هشدار بدهد. برای بررسی فایل، هش آن را با [فهرست SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) مقایسه کنید.
 - هنگام نصب یا ارتقا، مجوز مدیر برای نصب سرویس FeloDnsResolver لازم است. اجرای عادی و تغییر DNS از طریق برنامه به تأیید دوباره نیاز ندارد.
 - از منوی Start برنامه را باز کنید. انتخاب کارت شبکه پیش‌فرض خودکار است. برای انتخاب دستی ابتدا اتصال را قطع کنید و به تنظیمات بروید.
 - دکمهٔ کوچک‌کردن برنامه را کنار ساعت می‌برد. از منوی آیکون کنار ساعت می‌توانید وصل شوید، قطع کنید یا از برنامه خارج شوید. با قطع اتصال یا خروج، سرویس تنظیمات قبلی DNS را بازمی‌گرداند.
-- نسخه‌های ۲.۱، ۳.۰ و ۳.۱.x با اجرای MSI ارتقا می‌یابند. برای نسخهٔ پرتابل ۲.۰، برنامهٔ قدیمی را از کنار ساعت ببندید و MSI را دستی نصب کنید. فایل FeloDns-Setup.msi برای سازگاری با به‌روزرسان قبلی، کپی همان نصب‌کنندهٔ ۳.۲.۰ است.
+- نسخه‌های ۲.۱، ۳.۰، ۳.۱.x و ۳.۲.۰ با اجرای نصب‌کننده ارتقا می‌یابند. برای نسخهٔ پرتابل ۲.۰، برنامهٔ قدیمی را از کنار ساعت ببندید و MSI را دستی نصب کنید. فایل FeloDns-Setup.msi برای سازگاری با به‌روزرسان قبلی، کپی همان نصب‌کنندهٔ ۳.۲.۱ است.
 
 ## اندروید
 
@@ -83,7 +89,7 @@
 3. **گیت‌هاب را وصل کنید.** در مرحلهٔ «ساخت»، آدرس فورک را وارد کنید. برای فورک قدیمی ابتدا **Sync fork → Update branch** را بزنید. یک [توکن محدود](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write) با تاریخ انقضای کوتاه بسازید. در **Only select repositories** فقط فورک خودتان را انتخاب کنید و **Actions → Read and write** را بدهید. توکن را فقط در کادر مخصوص Studio وارد کنید.
 4. **«ساخت ویندوز و اندروید» را بزنید.** پنل تنظیمات را فقط برای همان اجرا می‌فرستد. نیازی به ویرایش فایل یا Commit نیست. تب را باز نگه دارید تا لینک‌های دانلود ظاهر شوند. اگر تب بسته شد، از **Actions → Build v3** در فورک خودتان به خروجی‌ها دسترسی دارید.
 
-برای دانلود وارد گیت‌هاب شوید. فایل **Windows-x64** شامل MSI است. از **Android-ARM64-unsigned** فایل APK را استخراج کنید و [قبل از نصب امضا کنید](STUDIO.md#android-signing).
+برای دانلود وارد گیت‌هاب شوید. فایل **Windows-x64** شامل EXE و MSI است. از **Android-ARM64-unsigned** فایل APK را استخراج کنید و [قبل از نصب امضا کنید](STUDIO.md#android-signing).
 
 برای آزمایش بدون سرور، «بارگذاری نمونه» را بزنید و آدرس مخزن نمونه را با فورک خودتان جایگزین کنید. آدرس‌های شبکهٔ نمونه برای اتصال واقعی نیستند.
 

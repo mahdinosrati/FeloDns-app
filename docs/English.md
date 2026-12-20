@@ -2,13 +2,13 @@
 
 <img src="../web/logo.png" width="80" alt="FeloDns">
 
-# FeloDns 3.2.0
+# FeloDns · Windows 3.2.1 · Android 3.2.0
 
 **Stable release for Windows and Android**
 
-[Download Windows x64 MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
+[Windows setup · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
 
-[راهنمای فارسی](../README.md) · [SHA-256 checksums](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.0) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
+[راهنمای فارسی](../README.md) · [Android SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [Windows SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
 
 </div>
 
@@ -20,17 +20,21 @@ Version 3.2.0 adds QR image sign-in, a home-screen widget for Android, startup a
 
 ## Windows x64
 
-1. Disconnect and quit any previous version, including the tray app. Download the [Windows installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-x64.msi). You need WebView2 and .NET Framework 4.8 or later. The MSI has no Authenticode signature and Windows may show a warning. Compare the output of the following command with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt).
+Version 3.2.1 adds a bilingual [EXE installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) for setup, upgrades and repair. Choose either EXE or MSI. Both create desktop and Start menu shortcuts.
+
+![Windows installer](images/Setup-EN.png)
+
+1. Disconnect and quit any previous version, including the tray app. Download the [Windows installer](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi). You need WebView2 and .NET Framework 4.8 or later. Neither Windows installer has an Authenticode signature and Windows may show a warning. Compare the output of the following command with [SHA256SUMS.txt](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt).
 
    ```powershell
-   Get-FileHash .\FeloDns-3.2.0-x64.msi -Algorithm SHA256
+   Get-FileHash .\FeloDns-3.2.1-Setup-x64.exe -Algorithm SHA256
    ```
 
-2. Run the MSI and approve installation of the FeloDnsResolver service. Installation and upgrades require administrator privileges. Normal launches, connections and disconnections use your standard account.
+2. Run the selected installer and approve installation of the FeloDnsResolver service. Installation and upgrades require administrator privileges. Normal launches, connections and disconnections use your standard account.
 3. Launch FeloDns from Start. The app selects the network adapter automatically. To choose another adapter, disconnect and open Settings.
 4. Use the minus button to hide the window in the system tray. The tray menu offers quick connection, disconnection and exit. Disconnecting or quitting restores your previous IPv4 DNS settings.
 
-The MSI upgrades installed versions 2.1, 3.0 and 3.1.x. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
+The MSI upgrades installed versions 2.1, 3.0, 3.1.x and 3.2.0. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
 
 ## Android ARM64
 
@@ -77,7 +81,7 @@ Build Windows and Android clients for your own DNS service. Studio previews your
 3. Enter your fork URL. For older forks, use **Sync fork → Update branch** first. Create a short-lived [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write). Under **Only select repositories**, select just your fork and grant **Actions → Read and write**. Paste it only in Studio’s dedicated token field.
 4. Click **Build Windows + Android**. Studio sends your profile for this run only. No file edits or commits are required. Keep the tab open for download links or reopen **Actions → Build v3** in your fork later.
 
-Sign in to GitHub to download both ZIPs. Extract the MSI from **Windows-x64** and [sign the APK](../STUDIO.md#android-signing) from **Android-ARM64-unsigned** before installing.
+Sign in to GitHub to download both ZIPs. Extract the EXE or MSI from **Windows-x64** and [sign the APK](../STUDIO.md#android-signing) from **Android-ARM64-unsigned** before installing.
 
 To test without a server, click **Try example** and replace the example repository with your fork. Sample addresses are placeholders.
 

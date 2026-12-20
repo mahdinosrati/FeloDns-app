@@ -9,7 +9,7 @@
 3. **گیت‌هاب را وصل کنید.** در مرحلهٔ «ساخت»، آدرس فورک را وارد کنید. برای فورک قدیمی ابتدا **Sync fork → Update branch** را بزنید. یک [توکن محدود](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write) با تاریخ انقضای کوتاه بسازید. در **Only select repositories** فقط فورک خودتان را انتخاب کنید و **Actions → Read and write** را بدهید. توکن را فقط در کادر مخصوص Studio وارد کنید.
 4. **«ساخت ویندوز و اندروید» را بزنید.** پنل تنظیمات را فقط برای همان اجرا می‌فرستد. نیازی به ویرایش فایل یا Commit نیست. تب را باز نگه دارید تا لینک‌های دانلود ظاهر شوند. اگر تب بسته شد، از **Actions → Build v3** در فورک خودتان به خروجی‌ها دسترسی دارید.
 
-برای دانلود وارد گیت‌هاب شوید. فایل **Windows-x64** شامل MSI است. از **Android-ARM64-unsigned** فایل APK را استخراج کنید و [قبل از نصب امضا کنید](#android-signing).
+برای دانلود وارد گیت‌هاب شوید. فایل **Windows-x64** شامل EXE و MSI است. از **Android-ARM64-unsigned** فایل APK را استخراج کنید و [قبل از نصب امضا کنید](#android-signing).
 
 برای آزمایش بدون سرور، «بارگذاری نمونه» را بزنید و آدرس مخزن نمونه را با فورک خودتان جایگزین کنید. آدرس‌های شبکهٔ نمونه برای اتصال واقعی نیستند.
 
@@ -32,7 +32,7 @@ Build Windows and Android clients for your own DNS service. Studio previews your
 3. Enter your fork URL. For older forks, use **Sync fork → Update branch** first. Create a short-lived [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write). Under **Only select repositories**, select just your fork and grant **Actions → Read and write**. Paste it only in Studio’s dedicated token field.
 4. Click **Build Windows + Android**. Studio sends your profile for this run only. No file edits or commits are required. Keep the tab open for download links or reopen **Actions → Build v3** in your fork later.
 
-Sign in to GitHub to download both ZIPs. Extract the MSI from **Windows-x64** and [sign the APK](#android-signing) from **Android-ARM64-unsigned** before installing.
+Sign in to GitHub to download both ZIPs. Extract the EXE or MSI from **Windows-x64** and [sign the APK](#android-signing) from **Android-ARM64-unsigned** before installing.
 
 To test without a server, click **Try example** and replace the example repository with your fork. Sample addresses are placeholders.
 
