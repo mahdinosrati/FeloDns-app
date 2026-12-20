@@ -1,19 +1,17 @@
 # FeloDns Studio
 
-[**باز کردن FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/)　·　[فورک مخزن](https://github.com/mahdinosrati/FeloDns-app/fork)　·　[سرور نمونه و قرارداد API](#rest)
+[**باز کردن FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [قرارداد API و سرور نمونه](#rest)
 
-برای سرویس DNS خودتان برنامهٔ ویندوز و اندروید بسازید. در Studio می‌توانید نام، لوگو، رنگ، زبان و تم اولیه را تغییر دهید و پیش‌نمایش برند را ببینید. ساخت برنامه به‌تنهایی سرور DNS یا حساب مشترک ایجاد نمی‌کند.
+برای ساخت برنامهٔ ویندوز و اندروید با برند و سرور خودتان فقط به حساب گیت‌هاب نیاز دارید. نیازی به فورک، توکن یا ویرایش فایل نیست. Studio سرور DNS یا حساب مشترک ایجاد نمی‌کند.
 
-1. **مخزن را فورک کنید.** کپی شاخهٔ `main` کافی است. در فورک خودتان به **Actions** بروید و اجرای گردش‌کارها را فعال کنید.
-2. **برند و اتصال را تنظیم کنید.** در Studio شناسه‌ای یکتا، آدرس پایهٔ HTTPS پنل، نوع ارتباط (HyperDNS یا REST)، دو آدرس IPv4 و سایت خود را وارد کنید. کانال تلگرام اختیاری است.
-3. **گیت‌هاب را وصل کنید.** در مرحلهٔ «ساخت»، آدرس فورک را وارد کنید. برای فورک قدیمی ابتدا **Sync fork → Update branch** را بزنید. یک [توکن محدود](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write) با تاریخ انقضای کوتاه بسازید. در **Only select repositories** فقط فورک خودتان را انتخاب کنید و **Actions → Read and write** را بدهید. توکن را فقط در کادر مخصوص Studio وارد کنید.
-4. **«ساخت ویندوز و اندروید» را بزنید.** پنل تنظیمات را فقط برای همان اجرا می‌فرستد. نیازی به ویرایش فایل یا Commit نیست. تب را باز نگه دارید تا لینک‌های دانلود ظاهر شوند. اگر تب بسته شد، از **Actions → Build v3** در فورک خودتان به خروجی‌ها دسترسی دارید.
+**درخواست و فایل‌های خروجی عمومی هستند.** نام، لوگو، آدرس پنل و سایر تنظیمات در یک Issue عمومی ثبت می‌شوند. رمز، توکن اشتراک، کلید یا مسیر خصوصی مدیریت را وارد نکنید.
 
-برای دانلود وارد گیت‌هاب شوید. فایل **Windows-x64** شامل EXE و MSI است. از **Android-ARM64-unsigned** فایل APK را استخراج کنید و [قبل از نصب امضا کنید](#android-signing).
+1. در پنل، نام، شناسهٔ یکتا، لوگو، رنگ، زبان و تم را انتخاب کنید. برای پیش‌نمایش، «بارگذاری نمونه» را بزنید. نشانی‌های نمونه برای اتصال واقعی نیستند.
+2. آدرس پایهٔ HTTPS پنل، HyperDNS یا REST، دو آدرس IPv4 و سایتتان را وارد کنید. کانال تلگرام اختیاری است.
+3. «ساخت ویندوز و اندروید» را بزنید و در گیت‌هاب با **Create** یا **Submit** درخواست را بدون تغییر ثبت کنید. اگر تب جدید باز نشد، لینک «باز کردن درخواست آماده» را بزنید.
+4. به پنل برگردید یا همان Issue را باز کنید. تا ۷ روز با حساب گیت‌هاب دو فایل ZIP را دانلود کنید. **Windows-x64** شامل EXE و MSI بدون امضای ویندوز و **Android-ARM64-signed** شامل APK امضاشده است. فقط یکی از دو نصب‌کنندهٔ ویندوز را اجرا کنید.
 
-برای آزمایش بدون سرور، «بارگذاری نمونه» را بزنید و آدرس مخزن نمونه را با فورک خودتان جایگزین کنید. آدرس‌های شبکهٔ نمونه برای اتصال واقعی نیستند.
-
-فایل تنظیمات عمومی است. رمز، توکن مشترک، مسیر خصوصی مدیریت و کلید امضا را در آن قرار ندهید. برای ویرایش مجدد، فایل دانلودشده را با «ورود فایل JSON» باز کنید.
+برای ارتقای اندروید، با همان حساب گیت‌هاب و شناسهٔ برنامه بسازید. کلید امضا در اختیار سرویس استودیو می‌ماند. نسخه‌های ساخته‌شده با کلید دیگری ممکن است به نصب مجدد نیاز داشته باشند. تنظیمات را برای استفادهٔ دوباره ذخیره کنید.
 
 نام باید با حرف لاتین شروع شود و در مجموع ۳ تا ۳۱ حرف لاتین یا رقم داشته باشد. لوگو را به صورت PNG مربع تا ۵ مگابایت انتخاب کنید یا از حرف اول نام استفاده کنید. برای به‌روزرسانی، نام، شناسه و کلید امضا را ثابت نگه دارید. هر دو DNS باید سیاست دسترسی شما را اجرا کنند.
 
@@ -23,20 +21,18 @@
 
 ## Build your own app
 
-[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [Fork the repository](https://github.com/mahdinosrati/FeloDns-app/fork) · [API and sample server](#rest)
+[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [API and sample server](#rest)
 
-Build Windows and Android clients for your own DNS service. Studio previews your name, icon, color, initial language and theme. You supply the compatible backend and resolvers.
+Build branded Windows and Android clients using your GitHub account. No fork, personal access token or manual file edit is needed. You supply the compatible backend and DNS servers.
 
-1. Fork only `main` and enable **Actions** in your fork.
-2. Set a unique app ID, HTTPS panel base URL, HyperDNS or REST, two resolver IPv4 addresses and your website. Telegram is optional.
-3. Enter your fork URL. For older forks, use **Sync fork → Update branch** first. Create a short-lived [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write). Under **Only select repositories**, select just your fork and grant **Actions → Read and write**. Paste it only in Studio’s dedicated token field.
-4. Click **Build Windows + Android**. Studio sends your profile for this run only. No file edits or commits are required. Keep the tab open for download links or reopen **Actions → Build v3** in your fork later.
+**Requests and builds are public.** The GitHub issue includes your settings and logo. Never include a password, subscriber token, key or private admin path.
 
-Sign in to GitHub to download both ZIPs. Extract the EXE or MSI from **Windows-x64** and [sign the APK](#android-signing) from **Android-ARM64-unsigned** before installing.
+1. Choose a name, unique app ID, logo, accent, language and theme. **Try example** uses placeholder addresses.
+2. Enter the HTTPS panel base URL, HyperDNS or REST, two IPv4 resolvers and your website. Telegram is optional.
+3. Select **Build Windows + Android**. Sign in to GitHub and submit the prefilled issue unchanged. If the popup is blocked, select **Open the prefilled request**.
+4. Return to Studio or the issue. Download both ZIPs within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. **Android-ARM64-signed** contains the signed APK.
 
-To test without a server, click **Try example** and replace the example repository with your fork. Sample addresses are placeholders.
-
-Only enter public settings. Keep passwords, subscriber tokens, private admin paths and signing keys out of the file. Download the JSON and import it later to edit your settings.
+Save your profile for later. For Android updates use the same GitHub account and app ID. Studio manages the signing key. Apps signed elsewhere may require reinstallation.
 
 Use 3–31 ASCII letters or digits starting with a letter. Upload a square PNG up to 5 MB or use the initial. Keep your name, ID and signing key stable across updates. Both resolvers must enforce your access policy.
 
@@ -67,6 +63,8 @@ docker compose exec dns node service.mjs remove TOKEN
 The example creates a 30-day account with 1 decimal GB of **DNS payload**, counting UDP queries and replies only. It forwards to 1.1.1.1. One active subscriber per IPv4, one address per token, 10-minute IP lease. Clients behind the same NAT share DNS access. The sample does not meter web traffic, implement TCP DNS, handle billing, or guarantee continuous background refresh on phones. Test the deployment, upstream, firewall, abuse controls and capacity before commercial use. For local checks run `node server/test.mjs` from the repository root with Node 24.
 
 ### Android signing
+
+These manual steps are only for independent builds using your own keys. Public Studio requests already provide a signed APK. Logo images may be reduced to fit the GitHub request URL. Studio builds do not pull updates from the official client repository.
 
 Rename the extracted unsigned APK to `app-universal-release-unsigned.apk` for the commands below. Use Android SDK Build Tools and a JDK. Run keytool once per product. Keep the keystore outside your checkout and use the same one for every update.
 

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>FeloDns Studio</title>
 <link rel="stylesheet" href="studio.css">
 <main>
 <header dir="ltr"><img src="logo.png" width="36" alt=""><strong>FeloDns Studio</strong><button id="lang">English</button></header>
 <h1 data-en="Build your DNS app">اپلیکیشن DNS خودت را بساز</h1>
-<p data-en="Settings stay in this browser until you share them. Only use public details. Never enter passwords or keys.">تنظیمات در مرورگر ساخته می‌شوند. فقط اطلاعات عمومی وارد کن و رمز یا کلید خصوصی را اینجا ننویس.</p>
+<p data-en="Build with your GitHub account. No fork or access token needed. Only enter public information.">با حساب گیت‌هاب خودت خروجی بگیر. نیازی به فورک یا توکن نیست. فقط اطلاعات عمومی وارد کن.</p>
 <section><article>
 <nav><button data-en="1 · Brand">۱ · هویت بصری</button><button data-en="2 · Network">۲ · اتصال</button><button data-en="3 · Build">۳ · ساخت</button></nav>
 <form id="form" novalidate>
@@ -31,16 +31,20 @@
 <a class="wide" href="https://github.com/mahdinosrati/FeloDns-app/blob/main/STUDIO.md#rest" target="_blank" data-en="API and sample server ↗">قرارداد API و سرور نمونه ↗</a>
 </fieldset>
 <fieldset hidden>
-<a class="wide" href="https://github.com/mahdinosrati/FeloDns-app/fork" target="_blank" data-en="Fork main on GitHub ↗">فورک شاخهٔ main در گیت‌هاب ↗</a>
-<label class="wide"><span data-en="Your GitHub fork">آدرس مخزن خودت در گیت‌هاب</span><input name="repo" placeholder="owner/repository"></label>
-<div class="wide">
-<a id="actions" hidden target="_blank" rel="noopener" data-en="Enable Actions ↗">فعال‌سازی Actions ↗</a>
-<p data-en="Once per tab, use a fine-grained GitHub token limited to this fork with Actions read and write. Sent only to GitHub.">در هر تب یک بار توکن محدود گیت‌هاب را وارد کن. فقط همین فورک را با دسترسی خواندن و نوشتن Actions انتخاب کن. توکن فقط به گیت‌هاب ارسال می‌شود.</p>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&amp;actions=write" data-en="Create a limited token ↗">ساخت توکن محدود ↗</a>
-<label><span dir="ltr">GitHub · Fine-grained token</span><input id="access" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+<div class="wide summary">
+<strong dir="ltr" id="summaryName"></strong>
+<small dir="ltr" id="summaryId"></small>
+<small dir="ltr" id="summaryPanel"></small>
+<small dir="ltr" id="summaryDns"></small>
 </div>
-<button class="wide primary" type="submit" id="build" data-en="Build Windows + Android">ساخت ویندوز و اندروید</button>
-<small class="wide" data-en="Sign in to GitHub to download both ZIPs. Sign the Android APK before installing.">برای دانلود هر دو ZIP وارد گیت‌هاب باش. APK اندروید پیش از نصب به امضا نیاز دارد.</small>
+<div class="wide targets" dir="ltr"><div><b>Windows x64</b><span data-en="EXE + MSI · unsigned">EXE + MSI · بدون امضا</span></div><div><b>Android ARM64</b><span data-en="APK · signed">APK · امضاشده</span></div></div>
+<div class="wide public">
+<strong data-en="This request is public">این درخواست عمومی است</strong>
+<p data-en="Your logo, settings and builds will be public on GitHub. Never include a password, key or private admin URL.">لوگو، تنظیمات و خروجی‌ها در گیت‌هاب عمومی می‌شوند. رمز، کلید یا مسیر خصوصی مدیریت را وارد نکن.</p>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/login" data-en="Sign in to GitHub ↗">ورود به گیت‌هاب ↗</a>
+</div>
+<button class="wide primary" type="submit" id="build" data-en="Build Windows + Android ↗">ساخت ویندوز و اندروید ↗</button>
+<small class="wide" data-en="On GitHub, submit the prefilled issue without changes. Return here for both ZIPs within 7 days. Use the same account and app ID for updates.">در گیت‌هاب فرم آماده را بدون تغییر با Submit یا Create تأیید کن. برای دریافت هر دو ZIP تا ۷ روز به اینجا برگرد. برای ارتقا از همان حساب و شناسهٔ برنامه استفاده کن.</small>
 <button type="button" id="copy" data-en="Copy settings">کپی تنظیمات</button>
 <button type="button" id="save" data-en="Save settings">ذخیره تنظیمات</button>
 </fieldset>
@@ -48,19 +52,22 @@
 <div class="row"><button id="back" type="button" data-en="Back">قبلی</button><button class="primary" type="button" id="next" data-en="Continue">ادامه</button></div>
 </form>
 <div id="job" hidden aria-live="polite">
-<a target="_blank" rel="noopener" id="run"></a>
+<strong id="jobTitle" dir="ltr"></strong>
+<a target="_blank" rel="noopener noreferrer" id="submitLink" hidden data-en="Open the prefilled request ↗">باز کردن درخواست آماده ↗</a>
+<a target="_blank" rel="noopener noreferrer" id="run" hidden data-en="Build log ↗">گزارش ساخت ↗</a>
 <p id="progress"></p>
 <div id="downloads"></div>
 <button id="resume" hidden data-en="Refresh status">بررسی دوبارهٔ وضعیت</button>
+<button id="dismiss" data-en="Stop tracking">توقف پیگیری</button>
 </div>
 </article><aside>
-<div class="row"><span data-en="Brand preview">پیش‌نمایش برند</span><button id="device">Android</button></div>
+<div class="row"><span data-en="Preview · sample data">پیش‌نمایش · دادهٔ نمونه</span><button id="device">Android</button></div>
 <div id="screen" dir="ltr"><img id="icon" width="48" alt=""><h2 id="brand"></h2>
 <svg viewBox="0 0 100 100" width="110" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="M50 28v21 M38 36a20 20 0 1 0 24 0"/></svg>
-<strong id="connect"></strong><p id="address"></p></div>
+<strong id="connect"></strong><p id="address"></p><div class="stats"><div><label id="pingTitle"></label>28 ms</div><div><label id="balanceTitle"></label>18.5 / 25 GB<div class="pulse"></div></div></div></div>
 <div class="row"><button id="demo" data-en="Try example">بارگذاری نمونه</button><button id="load" data-en="Import JSON">ورود فایل JSON</button></div>
 <input hidden id="file" type="file" accept=".json">
 <small id="warning" hidden data-en="Demo addresses only. Replace them before production.">آدرس‌های نمونه عملیاتی نیستند. پیش از انتشار آن‌ها را تغییر بده.</small>
 </aside></section>
-<p><a href="https://github.com/mahdinosrati/FeloDns-app/blob/main/STUDIO.md" target="_blank" data-en="Setup and Android signing guide ↗">راهنمای راه‌اندازی و امضای اندروید ↗</a></p>
+<p><a href="https://github.com/mahdinosrati/FeloDns-app/blob/main/STUDIO.md" target="_blank" data-en="Setup and download guide ↗">راهنمای راه‌اندازی و دریافت خروجی ↗</a></p>
 </main><script type="module" src="studio.mjs"></script></html>

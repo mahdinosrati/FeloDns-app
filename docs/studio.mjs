@@ -1,3 +1,4 @@
+import {home,repository,makeRequest,checkPublic} from './request.mjs'
 import {validate} from './validate.mjs'
 const $=id=>document.getElementById(id),form=$('form'),out=form.querySelector('output')
 const steps=[...form.querySelectorAll('fieldset')],tabs=[...document.querySelectorAll('nav button')]
@@ -7,6 +8,7 @@ function show(i){
  page=i
  steps.forEach((s,j)=>{s.hidden=i!==j;tabs[j].classList.toggle('active',i===j)})
  $('next').hidden=i===2
+ if(i===2)render()
  $('back').hidden=i===0
  out.textContent=''
 }
@@ -39,8 +41,8 @@ function initial(b){
 }
 function values(){
  const b=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
- for(const k of ['site','panel','telegram','repo'])b[k]=b[k].replace(/\/+$/,'')
- b.repo=b.repo.replace(/^https:\/\/github\.com\//i,'').replace(/\.git$/,'')
+ for(const k of ['site','panel','telegram'])b[k]=b[k].replace(/\/+$/,'')
+ b.repo=''
  b.telegram=b.telegram.replace(/^@/,'https://t.me/')
  b.logo=image||initial(b)
  return b
@@ -51,13 +53,16 @@ function render(){
  $('screen').style.setProperty('--accent',b.accent)
  $('screen').classList.toggle('light',b.theme==='light'||b.theme==='auto'&&matchMedia('(prefers-color-scheme:light)').matches)
  $('icon').src=b.logo
+ $('pingTitle').textContent=b.language==='en'?'Live ping':'پینگ زنده'
+ $('balanceTitle').textContent=b.language==='en'?'Data left':'حجم باقی‌مانده'
  $('address').textContent=b.dns||'—'
  $('connect').textContent=b.language==='en'?'Connect':'اتصال'
  $('api').textContent=(b.panel||'https://panel.example.org')+(b.protocol==='session'?'/v1/session':'/ip/{token}  ·  /sub/{token}')
  $('warning').hidden=!/example\.org|192\.0\.2\.|^example\//.test([b.repo,b.panel,b.site,b.dns,b.backup].join(' '))
- const ok=/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/i.test(b.repo)
- $('actions').hidden=!ok
- if(ok)$('actions').href='https://github.com/'+b.repo+'/actions'
+ $('summaryName').textContent=b.name
+ $('summaryId').textContent=b.id
+ $('summaryPanel').textContent=(b.protocol==='session'?'REST':'HyperDNS')+' · '+b.panel
+ $('summaryDns').textContent=b.dns+'  /  '+b.backup
  out.textContent=''
 }
 form.oninput=render
@@ -71,7 +76,7 @@ function error(key){
  const hints={
   name:t('۳ تا ۳۱ حرف و رقم لاتین با حرف آغازین، غیر از FeloDns','3–31 letters and digits, start with a letter, excluding FeloDns'),
   id:'com.yourbrand.dns',panel:'https://panel.example.org',site:'https://example.org',
-  dns:'IPv4',backup:'IPv4',repo:'your-account/your-fork',telegram:'@channel',
+  dns:'IPv4',backup:'IPv4',telegram:'@channel',
   logo:'PNG · 1:1 · ≤ 5 MB',JSON:'brand.json'
  }
  out.className='error'
@@ -80,11 +85,11 @@ function error(key){
 function load(b){
  validate(b,{custom:true})
  form.reset()
- for(const k of Object.keys(b))if(k!=='logo')form.elements.namedItem(k).value=b[k]
+ for(const k of Object.keys(b))if(k!=='logo'&&k!=='repo')form.elements.namedItem(k).value=b[k]
  image=b.logo||''
  show(0);render()
 }
-$('demo').onclick=()=>load({name:'NovaDns',id:'org.example.novadns',theme:'light',language:'en',accent:'#379b93',protocol:'session',panel:'https://panel.example.org',site:'https://example.org',dns:'192.0.2.10',backup:'192.0.2.11',telegram:'',repo:'example/NovaDns'})
+$('demo').onclick=()=>load({name:'NovaDns',id:'org.example.novadns',theme:'light',language:'en',accent:'#379b93',protocol:'session',panel:'https://panel.example.org',site:'https://example.org',dns:'192.0.2.10',backup:'192.0.2.11',telegram:'',repo:''})
 $('load').onclick=()=>$('file').click()
 for(const key of ['file','logo'])$(key).onchange=async e=>{
  const f=e.target.files[0]
@@ -116,7 +121,7 @@ for(const key of ['file','logo'])$(key).onchange=async e=>{
 async function generate(mode){
  if(busy)return
  const b=values()
- try{validate(b,{custom:true})}
+ try{checkPublic(b)}
  catch(e){
   const field=form.elements.namedItem(e.message)
   if(mode==='next'&&field&&steps.indexOf(field.closest('fieldset'))>page)return show(page+1)
@@ -143,104 +148,134 @@ form.onsubmit=e=>{e.preventDefault();generate(page===2?'build':'next')}
 show(0);render()
 
 $('save').onclick=()=>generate('download')
-window.addEventListener('pagehide',()=>{$('access').value=''})
 let job=null,timer
-function message(e){
- const issues={
-  401:t('توکن را بررسی کن.','Check your token.'),
-  403:t('دسترسی نوشتن Actions و محدودیت حساب را بررسی کن.','Check Actions write access and account limits.'),
-  404:t('آدرس فورک، مجوز توکن و فعال بودن Actions را بررسی کن.','Check the fork, token access and Actions.'),
-  422:t('شاخهٔ main فورک را با نسخهٔ جدید همگام کن و تنظیمات را بررسی کن.','Sync main with upstream and check the profile.')
- }
- return issues[e.message]||t('ارتباط با گیت‌هاب کامل نشد. قبل از ساخت دوباره، Actions را بررسی کن.','GitHub did not respond as expected. Check Actions before rebuilding.')
+const cacheKey='felodns.studio.pending.v1'
+function saveTracking(){
+ try{
+  if(job)sessionStorage.setItem(cacheKey,JSON.stringify(job))
+  else sessionStorage.removeItem(cacheKey)
+ }catch{}
 }
-async function request(repo,path,body){
- const res=await fetch('https://api.github.com/repos/'+repo+'/actions/'+path,{
-  method:body?'POST':'GET',redirect:'error',cache:'no-store',credentials:'omit',
-  signal:AbortSignal.timeout(25000),
-  headers:{Authorization:'Bearer '+$('access').value.trim(),'X-GitHub-Api-Version':'2026-03-10',Accept:'application/vnd.github+json','Content-Type':'application/json'},
-  body:body?JSON.stringify(body):undefined
- })
- if(!res.ok)throw Error(String(res.status))
- return res.json()
-}
-async function profile(b){
- // Keep the entire dispatch below GitHub's input limit, including JSON escaping.
- if(b.logo.length>58000){
-  const img=new Image()
-  img.src=b.logo
-  await img.decode()
-  const c=document.createElement('canvas')
-  for(const size of [256,192,128,96]){
-   c.width=c.height=size
-   c.getContext('2d').drawImage(img,0,0,size,size)
-   b.logo=c.toDataURL()
-   if(b.logo.length<=58000)break
-  }
+async function prepare(b){
+ const request=crypto.randomUUID().replaceAll('-','').slice(0,24)
+ const data=await makeRequest(b,request)
+ if(data)return data
+ const img=new Image()
+ img.src=b.logo
+ await img.decode()
+ const c=document.createElement('canvas')
+ for(const size of [256,192,128,96,72,64,48,40,32]){
+  c.width=c.height=size
+  const ctx=c.getContext('2d')
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(img,0,0,size,size)
+  const small=await makeRequest({...b,logo:c.toDataURL()},request)
+  if(small)return {...small,size}
  }
- return JSON.stringify(validate(b,{custom:true}))
+ throw Error('logo')
+}
+function tracking(){
+ $('job').hidden=false
+ $('jobTitle').textContent=job.title.split(' · ')[1]
+ $('run').hidden=!job.id
+ if(job.id)$('run').href=home+'/actions/runs/'+job.id
+ $('submitLink').hidden=!!job.id
+ if(!job.id)$('submitLink').href=job.url
+ $('build').disabled=true
+ $('resume').hidden=false
 }
 async function start(b){
- if($('build').disabled)return
- if(!/^github_pat_[A-Za-z0-9_]+$/.test($('access').value.trim())){
-  $('access').focus()
-  out.textContent=t('توکن محدود GitHub را وارد کن.','Enter a fine-grained GitHub token.')
-  return
- }
- clearTimeout(timer)
+ if($('build').disabled||job)return
  $('build').disabled=true
- $('resume').hidden=true
- $('job').hidden=false
- $('run').hidden=true
- $('downloads').replaceChildren()
- $('progress').textContent=t('درخواست ساخت در حال ارسال است…','Submitting build…')
+ const popup=window.open('about:blank','_blank')
+ if(popup)popup.opener=null
  try{
-  const result=await request(b.repo,'workflows/v3.yml/dispatches',{ref:'main',inputs:{profile:await profile(b)}})
-  if(!Number.isSafeInteger(result.workflow_run_id))throw Error()
-  job={repo:b.repo,id:result.workflow_run_id,started:Date.now()}
-  $('run').href='https://github.com/'+job.repo+'/actions/runs/'+job.id
-  $('run').textContent=b.name+' · GitHub Actions #'+job.id+' ↗'
-  $('run').hidden=false
-  await poll()
+  const {title,url,size}=await prepare(b)
+  job={title,url,size,started:Date.now()}
+  saveTracking()
+  tracking()
+  $('downloads').replaceChildren()
+  $('progress').textContent=t('منتظر تأیید درخواست در گیت‌هاب…','Waiting for GitHub submission…')+
+    (size?t(' لوگو متناسب با محدودیت لینک کوچک شد.',' Logo resized to fit the link.'):'')
+  if(popup)popup.location.replace(url)
+  $('job').scrollIntoView({block:'nearest',behavior:'smooth'})
+  timer=setTimeout(poll,20000)
  }catch(e){
-  $('progress').textContent=message(e)
+  popup?.close()
+  job=null;saveTracking()
+  $('job').hidden=true
   $('build').disabled=false
+  if(e.message==='logo')return error('logo')
+  out.textContent=t('ساخت درخواست ممکن نشد. مرورگر را به‌روز کن.','Cannot create the request. Use a current browser.')
  }
+}
+const actions='https://api.github.com/repos/'+repository+'/actions/'
+async function get(path){
+ const r=await fetch(actions+path,{credentials:'omit',signal:AbortSignal.timeout(20000),cache:'no-store'})
+ if(!r.ok)throw Error(String(r.status))
+ return r.json()
 }
 async function poll(){
- $('resume').hidden=true
- $('build').disabled=true
- const path='runs/'+job.id
+ if(!job||$('resume').disabled)return
+ const current=job
+ clearTimeout(timer)
+ $('resume').disabled=true
+ let done=false
  try{
-  const r=await request(job.repo,path)
-  const done=r.status==='completed'
-  $('progress').textContent=done?(r.conclusion==='success'?t('ساخت کامل شد.','Build complete.'):t('ساخت کامل نشد. گزارش را باز کن.','Incomplete build. View the run log.')):
-   r.status==='in_progress'?t('در حال ساخت… این تب را باز نگه دار.','Building… Keep this tab open.'):t('در صف ساخت…','Queued…')
-  if(done||r.status==='in_progress'){
-   const {artifacts}=await request(job.repo,path+'/artifacts')
-   $('downloads').replaceChildren()
-   for(const a of artifacts){
-    if(a.expired||!['Windows-x64','Android-ARM64-unsigned'].includes(a.name)||!Number.isSafeInteger(a.id))continue
-    const link=document.createElement('a')
-    link.href=$('run').href+'/artifacts/'+a.id
-    link.textContent='↓ '+a.name+' · ZIP'
-    link.dir='ltr'
-    link.target='_blank'
-    link.rel='noopener'
-    $('downloads').append(link)
-   }
+  const result=await get(current.id?'runs/'+current.id:'workflows/studio.yml/runs?event=issues&per_page=50')
+  if(current!==job)return
+  const run=current.id?result:result.workflow_runs.find(r=>r.display_title===current.title)
+  if(!run){
+   $('progress').textContent=t('هنوز درخواست ثبت نشده یا در صف گیت‌هاب است.','Submit the request on GitHub or wait for the queue.')
+   return
   }
-  if(done){
-   $('build').disabled=false
-   $('resume').hidden=$('downloads').childElementCount===2
-  }else if(Date.now()-job.started>3600000){
-   $('resume').hidden=false
-   $('build').disabled=false
-  }else timer=setTimeout(poll,12000)
- }catch(e){
-  $('progress').textContent=message(e)
-  $('resume').hidden=false
+  if(!Number.isSafeInteger(run.id)||run.display_title!==current.title)throw Error()
+  current.id=run.id
+  saveTracking()
+  tracking()
+  if(run.status!=='completed'){
+   $('progress').textContent=run.status==='in_progress'?t('در حال ساخت و بررسی بسته‌ها…','Building and checking packages…'):t('در صف ساخت…','Queued…')
+   return
+  }
+  const {artifacts}=await get('runs/'+run.id+'/artifacts')
+  if(current!==job)return
+  $('downloads').replaceChildren()
+  for(const [name,label] of [['Windows-x64','Windows · EXE + MSI'],['Android-ARM64-signed','Android · APK']]){
+   const artifact=artifacts.find(a=>!a.expired&&a.name===name)
+   if(!Number.isSafeInteger(artifact?.id))continue
+   const a=document.createElement('a')
+   a.href=home+'/actions/runs/'+run.id+'/artifacts/'+artifact.id
+   a.textContent='↓ '+label+' · ZIP'
+   a.dir='ltr';a.target='_blank';a.rel='noopener noreferrer'
+   $('downloads').append(a)
+  }
+  done=true
+  $('progress').textContent=$('downloads').childElementCount===2?t('آمادهٔ دانلود با حساب گیت‌هاب','Ready to download while signed in to GitHub'):
+   run.conclusion==='success'?t('مهلت دانلود پایان یافته است.','Download period expired.'):t('ساخت کامل نشد. گزارش را بررسی کن.','Incomplete build. Open the build log.')
   $('build').disabled=false
+  $('resume').hidden=true
+  job=null;saveTracking()
+ }catch(e){
+  if(current!==job)return
+  $('progress').textContent=t('وضعیت فعلاً در دسترس نیست. لینک‌ها در همان درخواست گیت‌هاب هم قرار می‌گیرند.','Status unavailable. Check your GitHub issue for the links.')
+ }finally{
+  $('resume').disabled=false
+  if(!done&&current===job&&Date.now()-job.started<2400000)timer=setTimeout(poll,45000)
  }
 }
-$('resume').onclick=()=>{job.started=Date.now();poll()}
+$('dismiss').onclick=()=>{
+ clearTimeout(timer)
+ job=null;saveTracking()
+ $('job').hidden=true
+ $('build').disabled=false
+}
+$('resume').onclick=()=>{
+ if(!job&&$('run').href){window.open($('run').href,'_blank','noopener');return}
+ poll()
+}
+try{
+ const stored=JSON.parse(sessionStorage.getItem(cacheKey))
+ if(stored?.url?.startsWith(home+'/issues/new?')&&(!stored.id||Number.isSafeInteger(stored.id))&&Date.now()-stored.started<604800000){
+  job=stored;tracking();poll()
+ }
+}catch{}

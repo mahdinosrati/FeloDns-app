@@ -72,19 +72,17 @@ The following captures use sample data. Android layouts were previewed at a mobi
 
 ## Build your own edition
 
-[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [Fork the repository](https://github.com/mahdinosrati/FeloDns-app/fork) · [API and sample server](../STUDIO.md#rest)
+[**Open FeloDns Studio**](https://mahdinosrati.github.io/FeloDns-app/) · [API and sample server](../STUDIO.md#rest)
 
-Build Windows and Android clients for your own DNS service. Studio previews your name, icon, color, initial language and theme. You supply the compatible backend and resolvers.
+Build branded Windows and Android clients using your GitHub account. No fork, personal access token or manual file edit is needed. You supply the compatible backend and DNS servers.
 
-1. Fork only `main` and enable **Actions** in your fork.
-2. Set a unique app ID, HTTPS panel base URL, HyperDNS or REST, two resolver IPv4 addresses and your website. Telegram is optional.
-3. Enter your fork URL. For older forks, use **Sync fork → Update branch** first. Create a short-lived [fine-grained token](https://github.com/settings/personal-access-tokens/new?name=FeloDns%20Studio&actions=write). Under **Only select repositories**, select just your fork and grant **Actions → Read and write**. Paste it only in Studio’s dedicated token field.
-4. Click **Build Windows + Android**. Studio sends your profile for this run only. No file edits or commits are required. Keep the tab open for download links or reopen **Actions → Build v3** in your fork later.
+**Requests and builds are public.** The GitHub issue includes your settings and logo. Never include a password, subscriber token, key or private admin path.
 
-Sign in to GitHub to download both ZIPs. Extract the EXE or MSI from **Windows-x64** and [sign the APK](../STUDIO.md#android-signing) from **Android-ARM64-unsigned** before installing.
+1. Choose a name, unique app ID, logo, accent, language and theme. **Try example** uses placeholder addresses.
+2. Enter the HTTPS panel base URL, HyperDNS or REST, two IPv4 resolvers and your website. Telegram is optional.
+3. Select **Build Windows + Android**. Sign in to GitHub and submit the prefilled issue unchanged. If the popup is blocked, select **Open the prefilled request**.
+4. Return to Studio or the issue. Download both ZIPs within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. **Android-ARM64-signed** contains the signed APK.
 
-To test without a server, click **Try example** and replace the example repository with your fork. Sample addresses are placeholders.
-
-Only enter public settings. Keep passwords, subscriber tokens, private admin paths and signing keys out of the file. Download the JSON and import it later to edit your settings.
+Save your profile for later. For Android updates use the same GitHub account and app ID. Studio manages the signing key. Apps signed elsewhere may require reinstallation.
 
 [![Studio preview](images/Studio.png)](https://mahdinosrati.github.io/FeloDns-app/)
