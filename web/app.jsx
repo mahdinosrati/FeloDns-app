@@ -203,7 +203,7 @@ function App(){
   if(mobile&&s.on&&['en','notify'].includes(k))api('status',{expires:a.expires_at||0,en:!!p.en,notify:p.notify!==false}).catch(()=>{})
  }
  async function check(manual){
- try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.2.0','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
+ try{const tag=await api('update');if(tag.replace(/^v/,'').localeCompare('3.2.1','en',{numeric:true})>0){s.version=tag;notice(L('نسخه جدید منتشر شد','Update available'),true)}else if(manual)notice(L('نسخه به‌روز است','Up to date'))}catch{if(manual)notice(L('بررسی ناموفق بود','Check failed'))}
  }
  useEffect(()=>{
  if(preview)option('theme',location.search.includes('light')?'light':'dark')
@@ -246,7 +246,7 @@ function App(){
  }
  const latency=s.pings.at(-1),quality=!s.on?'idle':s.misses||latency>150?'poor':latency>70?'fair':'good'
  return <main data-quality={quality} lang={en?"en":"fa"} className={light?'light':'dark'} style={{'--accent':p.accent||b.accent}} dir={en?'ltr':'rtl'}>
- <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.2.0</small><span className="grow" data-tauri-drag-region/>
+ <header dir="ltr" data-tauri-drag-region><img src={logo}/><strong>{b.name}</strong><small>3.2.1</small><span className="grow" data-tauri-drag-region/>
  <button onClick={()=>option('en',!en)}>{en?'FA':'EN'}</button><i/><button aria-label={L("تغییر تم","Toggle theme")} onClick={()=>option('theme',light?'dark':'light')}>{light?<Moon/>:<Sun/>}</button>
  <button aria-label={L("انتقال به سینی سیستم","Hide to tray")} className="desktop" onClick={()=>native&&getCurrentWindow().hide()}><Minus/></button><button aria-label={L("بستن","Close")} className="desktop" onClick={()=>native&&getCurrentWindow().close()}><X/></button></header>
  {tab==='home'?<section>

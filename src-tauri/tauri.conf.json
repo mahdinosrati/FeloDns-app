@@ -1,6 +1,6 @@
 {
   "productName": "FeloDns",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "identifier": "ir.felodns.client",
   "build": {
     "beforeBuildCommand": "npm run build",

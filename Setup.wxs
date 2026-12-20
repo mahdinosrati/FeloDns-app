@@ -17,11 +17,13 @@
     <Condition Message="Disconnect and exit the old FeloDns app before installing.">Installed OR NOT LEGACYBACKUP</Condition>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="DesktopFolder"/>
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="ApplicationFolder" Name="FeloDns">
           <Component Id="Client" Guid="03CEF8B2-89C5-4680-967A-376509E986F9" Win64="yes">
             <File Id="ClientExe" Source="FeloDns.exe" KeyPath="yes">
               <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="FeloDns" WorkingDirectory="ApplicationFolder" Advertise="yes" Icon="AppIcon.ico"/>
+              <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="FeloDns" WorkingDirectory="ApplicationFolder" Advertise="yes" Icon="AppIcon.ico"/>
             </File>
             <File Id="FontLicense" Source="web/public/Dastkhat-OFL.txt"/>
           </Component>
