@@ -30,6 +30,10 @@ jobs:
       studio: true
   sign:
     needs: [prepare, clients]
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [ARM64, x86, x86_64]
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -40,7 +44,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         with:
-          name: Android-ARM64-unsigned
+          name: Android-${{ matrix.arch }}-unsigned
           path: unsigned
       - name: Verify the Android application ID
         env:
@@ -61,12 +65,13 @@ jobs:
         env:
           PUBLISHER_ID: ${{ github.event.issue.user.id || github.actor_id }}
           APP_ID: ${{ needs.prepare.outputs.package }}
+          APP_ARCH: ${{ matrix.arch }}
           APP_NAME: ${{ needs.prepare.outputs.name }}
           STUDIO_ROOT: ${{ secrets.STUDIO_ANDROID_ROOT }}
         run: .venv/bin/python tools/studio-sign.py
       - uses: actions/upload-artifact@v4
         with:
-          name: Android-ARM64-signed
+          name: Android-${{ matrix.arch }}-signed
           path: signed/*.apk
           if-no-files-found: error
           retention-days: 7
@@ -88,7 +93,7 @@ jobs:
           link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           echo "### [FeloDns Studio · Build $GITHUB_RUN_ID]($link)" > result.md
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" > artifacts.json
-          for name in Windows-x64 Android-ARM64-signed; do
+          for name in Windows-x64 Android-ARM64-signed Android-x86-signed Android-x86_64-signed; do
             id=$(jq -r --arg name "$name" '.artifacts[] | select(.name==$name and .expired==false) | .id' artifacts.json | head -1)
             if [[ "$id" =~ ^[0-9]+$ ]]; then
               echo "- [$name · ZIP]($link/artifacts/$id)" >> result.md

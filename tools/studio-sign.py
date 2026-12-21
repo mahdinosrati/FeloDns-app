@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cert = Path(tmp, "studio.der")
     private.write_bytes(key.private_bytes(serialization.Encoding.DER,serialization.PrivateFormat.PKCS8,serialization.NoEncryption()))
     cert.write_bytes(certificate.public_bytes(serialization.Encoding.DER))
-    output = "signed/" + os.environ["APP_NAME"] + "-arm64.apk"
+    output = "signed/" + os.environ["APP_NAME"] + "-" + os.environ["APP_ARCH"].lower() + ".apk"
     subprocess.run([signer,"sign","--key",private,"--cert",cert,"--v4-signing-enabled","false","--out",output,"input.apk"],check=True)
     subprocess.run([signer,"verify","--verbose","--print-certs",output],check=True)
     print("Signing certificate SHA-256",certificate.fingerprint(hashes.SHA256()).hex())
