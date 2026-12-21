@@ -2,13 +2,15 @@
 
 <img src="../web/logo.png" width="80" alt="FeloDns">
 
-# FeloDns · Windows 3.2.1 · Android 3.2.0
+# FeloDns · Windows & Android 3.2.1
 
 **Stable release for Windows and Android**
 
-[Windows setup · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)　|　[Download Android ARM64 APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
+[Windows setup · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)
 
-[راهنمای فارسی](../README.md) · [Android SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [Windows SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
+**Android APK** · [ARM64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-arm64.apk) · [x86 (32-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86.apk) · [x86_64 (64-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86_64.apk)
+
+[راهنمای فارسی](../README.md) · [SHA-256](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [Release notes](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [Website](https://felodns.ir) · [Telegram](https://t.me/felodns)
 
 </div>
 
@@ -36,9 +38,12 @@ Version 3.2.1 adds a bilingual [EXE installer](https://github.com/mahdinosrati/F
 
 The MSI upgrades installed versions 2.1, 3.0, 3.1.x and 3.2.0. Portable 2.0 users should close the old app and install the MSI manually. FeloDns-Setup.msi is a byte-for-byte copy of the versioned installer for older updaters.
 
-## Android ARM64
+## Android 3.2.1
 
-1. Download the [signed APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk) on Android 8 or later with an ARM64 processor. To upgrade from the official 3.0 or 3.1.x APK, install over the existing app.
+1. Choose one signed APK for Android 8 or later. Most phones use ARM64. For Intel emulators, match the Android guest architecture, not the host. To update the official 3.2.0 app, install ARM64 over your current version.
+
+   [ARM64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-arm64.apk) · [x86 (32-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86.apk) · [x86_64 (64-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86_64.apk)
+
 2. Review the privacy notice and, if you agree, approve the Android VPN prompt. The panel receives your login details for IP registration. Domain names are sent over unencrypted DNS to the primary or fallback resolver. Only DNS traffic uses the local VPN interface. Another VPN, Android Private DNS or a browser-specific secure DNS provider may interfere.
 3. If switching between Wi-Fi and cellular interrupts your session, reopen the app and reconnect. Background restrictions may delay periodic IP registration.
 
@@ -81,7 +86,7 @@ Build branded Windows and Android clients using your GitHub account. No fork, pe
 1. Choose a name, unique app ID, logo, accent, language and theme. **Try example** uses placeholder addresses.
 2. Enter the HTTPS panel base URL, HyperDNS or REST, two IPv4 resolvers and your website. Telegram is optional.
 3. Select **Build Windows + Android**. Sign in to GitHub and submit the prefilled issue unchanged. If the popup is blocked, select **Open the prefilled request**.
-4. Return to Studio or the issue. Download both ZIPs within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. **Android-ARM64-signed** contains the signed APK.
+4. Return to Studio or the issue. Download the ZIPs you need within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. Choose one signed Android ZIP matching the device (ARM64, x86 or x86_64).
 
 Save your profile for later. For Android updates use the same GitHub account and app ID. Studio manages the signing key. Apps signed elsewhere may require reinstallation.
 

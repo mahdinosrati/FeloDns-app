@@ -9,7 +9,7 @@
 1. در پنل، نام، شناسهٔ یکتا، لوگو، رنگ، زبان و تم را انتخاب کنید. برای پیش‌نمایش، «بارگذاری نمونه» را بزنید. نشانی‌های نمونه برای اتصال واقعی نیستند.
 2. آدرس پایهٔ HTTPS پنل، HyperDNS یا REST، دو آدرس IPv4 و سایتتان را وارد کنید. کانال تلگرام اختیاری است.
 3. «ساخت ویندوز و اندروید» را بزنید و در گیت‌هاب با **Create** یا **Submit** درخواست را بدون تغییر ثبت کنید. اگر تب جدید باز نشد، لینک «باز کردن درخواست آماده» را بزنید.
-4. به پنل برگردید یا همان Issue را باز کنید. تا ۷ روز با حساب گیت‌هاب دو فایل ZIP را دانلود کنید. **Windows-x64** شامل EXE و MSI بدون امضای ویندوز و **Android-ARM64-signed** شامل APK امضاشده است. فقط یکی از دو نصب‌کنندهٔ ویندوز را اجرا کنید.
+4. به پنل برگردید یا همان Issue را باز کنید. تا ۷ روز با حساب گیت‌هاب فایل‌های ZIP موردنیاز را دانلود کنید. **Windows-x64** شامل EXE و MSI بدون امضای ویندوز است. برای اندروید یکی از بسته‌های امضاشدهٔ ARM64، x86 یا x86_64 را بگیرید. فقط یکی از دو نصب‌کنندهٔ ویندوز را اجرا کنید.
 
 برای ارتقای اندروید، با همان حساب گیت‌هاب و شناسهٔ برنامه بسازید. کلید امضا در اختیار سرویس استودیو می‌ماند. نسخه‌های ساخته‌شده با کلید دیگری ممکن است به نصب مجدد نیاز داشته باشند. تنظیمات را برای استفادهٔ دوباره ذخیره کنید.
 
@@ -30,7 +30,7 @@ Build branded Windows and Android clients using your GitHub account. No fork, pe
 1. Choose a name, unique app ID, logo, accent, language and theme. **Try example** uses placeholder addresses.
 2. Enter the HTTPS panel base URL, HyperDNS or REST, two IPv4 resolvers and your website. Telegram is optional.
 3. Select **Build Windows + Android**. Sign in to GitHub and submit the prefilled issue unchanged. If the popup is blocked, select **Open the prefilled request**.
-4. Return to Studio or the issue. Download both ZIPs within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. **Android-ARM64-signed** contains the signed APK.
+4. Return to Studio or the issue. Download the ZIPs you need within seven days while signed in. **Windows-x64** includes unsigned EXE and MSI installers. Run one of them. Choose one signed Android ZIP matching the device (ARM64, x86 or x86_64).
 
 Save your profile for later. For Android updates use the same GitHub account and app ID. Studio manages the signing key. Apps signed elsewhere may require reinstallation.
 

@@ -240,7 +240,7 @@ async function poll(){
   const {artifacts}=await get('runs/'+run.id+'/artifacts')
   if(current!==job)return
   $('downloads').replaceChildren()
-  for(const [name,label] of [['Windows-x64','Windows · EXE + MSI'],['Android-ARM64-signed','Android · APK']]){
+  for(const [name,label] of [['Windows-x64','Windows · EXE + MSI'],['Android-ARM64-signed','Android · ARM64'],['Android-x86-signed','Android · x86 (32-bit)'],['Android-x86_64-signed','Android · x86_64 (64-bit)']]){
    const artifact=artifacts.find(a=>!a.expired&&a.name===name)
    if(!Number.isSafeInteger(artifact?.id))continue
    const a=document.createElement('a')
@@ -250,7 +250,7 @@ async function poll(){
    $('downloads').append(a)
   }
   done=true
-  $('progress').textContent=$('downloads').childElementCount===2?t('آمادهٔ دانلود با حساب گیت‌هاب','Ready to download while signed in to GitHub'):
+  $('progress').textContent=run.conclusion==='success'&&$('downloads').childElementCount>0?t('آمادهٔ دانلود با حساب گیت‌هاب','Ready to download while signed in to GitHub'):
    run.conclusion==='success'?t('مهلت دانلود پایان یافته است.','Download period expired.'):t('ساخت کامل نشد. گزارش را بررسی کن.','Incomplete build. Open the build log.')
   $('build').disabled=false
   $('resume').hidden=true

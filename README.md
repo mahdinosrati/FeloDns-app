@@ -2,19 +2,21 @@
 
 <img src="web/logo.png" width="80" alt="فلو">
 
-# FeloDns · Windows 3.2.1 · Android 3.2.0
+# FeloDns · Windows & Android 3.2.1
 
 **نسخهٔ پایدار برای ویندوز و اندروید**
 
-[نصب ویندوز · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)　|　[دانلود اندروید ARM64 · APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk)
+[نصب ویندوز · EXE](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-Setup-x64.exe) · [Windows x64 · MSI](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x64.msi)
 
-[English guide](docs/English.md) · [هش اندروید](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/SHA256SUMS.txt) · [هش ویندوز](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [یادداشت انتشار](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [وب‌سایت](https://felodns.ir) · [تلگرام](https://t.me/felodns)
+**اندروید APK** · [ARM64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-arm64.apk) · [x86 (32-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86.apk) · [x86_64 (64-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86_64.apk)
+
+[English guide](docs/English.md) · [هش فایل‌ها](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/SHA256SUMS.txt) · [یادداشت انتشار](https://github.com/mahdinosrati/FeloDns-app/releases/tag/v3.2.1) · [وب‌سایت](https://felodns.ir) · [تلگرام](https://t.me/felodns)
 
 </div>
 
 <div dir="rtl">
 
-فلو آدرس IP عمومی شما را در پنل اشتراک ثبت می‌کند و زمان پاسخ DNS، حجم باقی‌مانده و مهلت اشتراک را نشان می‌دهد. رابط نسخهٔ ۳.۲.۰ با تم تیره و زبان فارسی باز می‌شود. از نوار بالا می‌توانید تم و زبان را تغییر دهید.
+فلو آدرس IP عمومی شما را در پنل اشتراک ثبت می‌کند و زمان پاسخ DNS، حجم باقی‌مانده و مهلت اشتراک را نشان می‌دهد. رابط نسخهٔ ۳.۲.۱ با تم تیره و زبان فارسی باز می‌شود. از نوار بالا می‌توانید تم و زبان را تغییر دهید.
 
 ## نسخهٔ ۳.۲.۱ ویندوز
 
@@ -48,7 +50,9 @@
 
 ## اندروید
 
-- [فایل APK](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.0/FeloDns-3.2.0-arm64.apk) برای اندروید ۸ به بالا با پردازندهٔ ARM64 است. برای ارتقا از نسخهٔ رسمی ۳.۰ یا ۳.۱.x، فایل را روی نسخهٔ قبلی نصب کنید.
+- برای اندروید ۸ به بالا تنها یک APK دانلود کنید. برای بیشتر گوشی‌ها **ARM64** و برای شبیه‌سازهای اینتل، مطابق معماری سیستم اندروید مهمان **x86** (۳۲ بیتی) یا **x86_64** (۶۴ بیتی) را انتخاب کنید.
+- [ARM64](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-arm64.apk) · [x86 (32-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86.apk) · [x86_64 (64-bit)](https://github.com/mahdinosrati/FeloDns-app/releases/download/v3.2.1/FeloDns-3.2.1-x86_64.apk)
+- برای ارتقا از ۳.۲.۰، فایل ARM64 را روی نسخهٔ رسمی قبلی نصب کنید.
 - پیش از اولین اتصال، توضیحات حریم خصوصی را بخوانید و در صورت موافقت، ادامه دهید و مجوز VPN را تأیید کنید. اطلاعات ورود برای ثبت IP به پنل ارسال می‌شود. نام دامنه‌ها با DNS معمولی و بدون رمزگذاری به سرور اصلی یا جایگزین می‌رسند. فلو فقط درخواست‌های DNS را از این مسیر عبور می‌دهد. VPN دیگر، تنظیمات Private DNS یا DNS اختصاصی مرورگر می‌تواند با آن تداخل داشته باشد.
 - اگر بعد از جابه‌جایی بین وای‌فای و اینترنت همراه اتصال برقرار نشد، برنامه را باز کنید و دوباره وصل شوید. محدودیت‌های پس‌زمینهٔ گوشی می‌تواند بررسی دوره‌ای IP را به تأخیر بیندازد.
 
@@ -89,7 +93,7 @@
 1. در پنل، نام، شناسهٔ یکتا، لوگو، رنگ، زبان و تم را انتخاب کنید. برای پیش‌نمایش، «بارگذاری نمونه» را بزنید. نشانی‌های نمونه برای اتصال واقعی نیستند.
 2. آدرس پایهٔ HTTPS پنل، HyperDNS یا REST، دو آدرس IPv4 و سایتتان را وارد کنید. کانال تلگرام اختیاری است.
 3. «ساخت ویندوز و اندروید» را بزنید و در گیت‌هاب با **Create** یا **Submit** درخواست را بدون تغییر ثبت کنید. اگر تب جدید باز نشد، لینک «باز کردن درخواست آماده» را بزنید.
-4. به پنل برگردید یا همان Issue را باز کنید. تا ۷ روز با حساب گیت‌هاب دو فایل ZIP را دانلود کنید. **Windows-x64** شامل EXE و MSI بدون امضای ویندوز و **Android-ARM64-signed** شامل APK امضاشده است. فقط یکی از دو نصب‌کنندهٔ ویندوز را اجرا کنید.
+4. به پنل برگردید یا همان Issue را باز کنید. تا ۷ روز با حساب گیت‌هاب فایل‌های ZIP موردنیاز را دانلود کنید. **Windows-x64** شامل EXE و MSI بدون امضای ویندوز است. برای اندروید یکی از بسته‌های امضاشدهٔ ARM64، x86 یا x86_64 را بگیرید. فقط یکی از دو نصب‌کنندهٔ ویندوز را اجرا کنید.
 
 برای ارتقای اندروید، با همان حساب گیت‌هاب و شناسهٔ برنامه بسازید. کلید امضا در اختیار سرویس استودیو می‌ماند. نسخه‌های ساخته‌شده با کلید دیگری ممکن است به نصب مجدد نیاز داشته باشند. تنظیمات را برای استفادهٔ دوباره ذخیره کنید.
 
